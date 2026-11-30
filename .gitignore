@@ -12,3 +12,4 @@ data/splits/*
 *.pkl
 data/cache/
 results/predictions/
+results/models/
