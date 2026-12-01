@@ -47,6 +47,30 @@ python scripts/run_data_efficiency.py      # E3: learning curves + label-noise a
 
 Code lives in `src/metrics.py`, `src/features.py`, `src/models.py`, `src/calibration.py`, `src/experiment.py`. Every model saves validation probabilities to `results/predictions/<model>__<variant>__seed<k>__validation.npz`; any later model (embeddings, DeBERTa, LoRA) that saves the same format is picked up by `run_calibration.py` automatically. None of these scripts score the local test partition.
 
+## LoRA / QLoRA fine-tuning (Varshain's tasks)
+
+Needs a CUDA GPU (Kaggle / Colab recommended) and the extra packages. Same data and split files as above.
+
+```bash
+python -m pip install -r requirements.txt -r requirements-llm.txt
+python tests/test_llm.py                                    # offline logic tests (tiny random model, CPU)
+python scripts/run_lora.py --stats-only --max-len 512 1024 2048   # truncation statistics only, no GPU
+python scripts/run_lora.py --model Qwen/Qwen2.5-0.5B --max-len 512 --max-train 2000 --max-val 1000   # smoke run
+python scripts/run_lora.py --model Qwen/Qwen2.5-1.5B --load-4bit --max-len 1024 --seed 42           # QLoRA run
+python scripts/run_lora.py --max-len 512 1024 2048 --no-swap-aug   # truncation ablation, no swap augmentation
+```
+
+- `--swap-aug` (default) trains on random A/B orders with swapped labels and averages both orders at inference; `--no-swap-aug` is the plain variant.
+- Code: `src/llm_data.py` (tokenisation, truncation budget, A/B swap), `src/lora.py` (model, training loop, prediction). The script trains on the train partition and scores validation only; the local test partition is never touched.
+- Outputs: `results/predictions/lora-<model>__<swapaug|plain>-len<L>__seed<k>__validation.npz` (same format as the baselines, plus `probs_ab` / `probs_ba` for the position-bias analysis, so `run_calibration.py` picks them up) and `results/metrics/lora-<model>__<variant>__seed<k>.json`. Adapters are saved under `data/cache/lora/` (Git-ignored).
+- The classification head starts at zero, so training begins at log loss = ln 3 (a randomly initialised head gave a starting loss of ~2.9 in a smoke run).
+- Tokenised data is cached in `data/cache/lora_tokens/` (Git-ignored). The cache is built by a separate process and is keyed by tokenizer, dataset hash, split hash and the data options; pass `--refresh-cache` to rebuild it.
+- The script sets `OPENBLAS_NUM_THREADS=1` before importing numpy/scipy. On a RAM-limited Windows laptop, scipy's per-thread buffers otherwise made the GPU model load fail with a spurious "CUDA out of memory". Training runs on the GPU, so this costs nothing meaningful.
+- Use the dependency pair in `requirements-llm.txt` (peft 0.10 with transformers 4.38). peft 0.21 needs a much newer transformers and fails to import with 4.38.
+- Several seeds (the proposal reports averages over seeds), for example in bash: `for s in 42 43 44; do python scripts/run_lora.py --max-len 1024 --seed $s; done`. Each seed writes its own prediction and metrics files.
+- On Kaggle / Colab: enable a GPU, clone the repo, upload `train.csv` to `data/raw/` and the two split files to `data/splits/` (private upload, never committed), then run the commands above.
+- Status: the scaled-down grid is done (Qwen2.5-0.5B, LoRA bf16, 8,000 training rows, 1 epoch, full validation, both A/B orders). Validation log loss, mean ± sd over 3 seeds: swap-aug 512 tokens 1.0592 ± 0.0088, plain 512 tokens 1.0678 ± 0.0104 (class prior 1.0972); single-seed length ablation: 256 → 1.0806, 1024 → 1.0385. These do not beat the team's best classical baseline (about 1.016). No QLoRA or 1.5B result at scale. Details: `reports/lora_results.md`, `reports/lora_section.md`.
+
 ## Evaluation rules
 
 Label order: `0 = A wins`, `1 = B wins`, `2 = tie`. There is no single positive class in this multiclass task. Group by parsed prompt; never let a prompt cross partitions. Fit features, class priors, and models on training data only. Tune and calibrate using validation data (use a separate calibration subset or nested procedure for later calibration comparisons). Reserve the local test partition for final evaluation. Hidden Kaggle labels cannot support local metrics.

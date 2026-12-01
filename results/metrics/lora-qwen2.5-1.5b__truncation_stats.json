@@ -1,0 +1,30 @@
+{
+  "model": "Qwen/Qwen2.5-1.5B",
+  "split": "validation",
+  "stats": [
+    {
+      "max_len": 512,
+      "share_truncated": 0.5321851078636047,
+      "share_prompt_over_cap": 0.06550104384133612,
+      "mean_full_tokens": 677.509220598469,
+      "p90_full_tokens": 1264.5,
+      "mean_kept_tokens": 399.9405880306193
+    },
+    {
+      "max_len": 1024,
+      "share_truncated": 0.1579679888656924,
+      "share_prompt_over_cap": 0.06550104384133612,
+      "mean_full_tokens": 677.509220598469,
+      "p90_full_tokens": 1264.5,
+      "mean_kept_tokens": 563.9878218510786
+    },
+    {
+      "max_len": 2048,
+      "share_truncated": 0.03583855254001392,
+      "share_prompt_over_cap": 0.06550104384133612,
+      "mean_full_tokens": 677.509220598469,
+      "p90_full_tokens": 1264.5,
+      "mean_kept_tokens": 640.4036186499652
+    }
+  ]
+}
