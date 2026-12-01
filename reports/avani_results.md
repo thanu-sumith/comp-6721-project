@@ -8,7 +8,7 @@ Reported values come from `results/metrics/*.json`, produced by the scripts in `
 
 ## 1. Headline
 
-A **35-feature gradient-boosted model reaches a validation log loss of 1.015843** (accuracy
+A **51-feature gradient-boosted model reaches a validation log loss of 1.015843** (accuracy
 48.48 %, macro F1 0.4750), a **7.42 % reduction** against the class-prior floor of 1.097224.
 
 Three findings matter more than the raw score:

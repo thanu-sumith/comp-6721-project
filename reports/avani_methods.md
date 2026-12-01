@@ -52,7 +52,7 @@ the rows it was fitted on.
 features. Accuracy is 34.91 % because the hard prediction is always "A wins"; macro F1 is 0.1725
 because B wins and tie are never predicted. This is the majority-class floor, not a model.
 
-**(b) Numeric features + logistic regression / gradient boosting.** 35 features per row, computed
+**(b) Numeric features + logistic regression / gradient boosting.** 51 features per row (16 per response for A, B and A-B, plus 3 shared), computed
 for A and B separately, then stacked as `[A, B, A−B, shared]` (model names and IDs are never
 features):
 
