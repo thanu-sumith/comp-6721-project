@@ -1,3 +1,5 @@
+> **Snapshot.** Written for Lab 04 (Oct 21, 2026), before the baseline experiments. See `final_report.md` for current results.
+
 # COMP 6721 — Lab 04 course-project report
 
 **Project:** NLP-3: LLM / chatbot response-preference classification

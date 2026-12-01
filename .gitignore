@@ -11,3 +11,9 @@ data/splits/*
 *.joblib
 *.pkl
 data/cache/
+
+results/predictions/
+results/models/
+
+results/predictions/
+results/models/
