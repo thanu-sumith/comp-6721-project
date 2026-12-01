@@ -1,0 +1,42 @@
+{
+  "model": "microsoft/deberta-v3-xsmall",
+  "revision": "4b419818330868dff6a60ad3e6b1c730f8b8c0c6",
+  "policy": "prompt_cap_balanced_answers_head_tail_v1",
+  "dataset_sha256": "0692154aaf20fc6649090c3f49b6b5dd1e693a765ecb5f0856ae0da5946f5be2",
+  "split_files_sha256": {
+    "manifest.json": "8d85cde8ca34152f77efcde04f2fe5657f23b1d01f96f23db2dd697472ebeb4e",
+    "split_ids.csv": "18a431514a6c90aed4b8a60ae408ee47df9a93d317f6e14de937f9ba208d4548"
+  },
+  "seed": 42,
+  "epochs": 2,
+  "batch_size": 8,
+  "accumulation": 4,
+  "max_length": 256,
+  "prompt_cap": 64,
+  "learning_rate": 2e-05,
+  "weight_decay": 0.01,
+  "warmup_ratio": 0.1,
+  "train_rows": 34487,
+  "validation_rows": 11496,
+  "max_steps": 0,
+  "pilot": false,
+  "class_order": [
+    "A wins",
+    "B wins",
+    "tie"
+  ],
+  "device": "mps",
+  "threads": 4,
+  "precision": "float32",
+  "source_sha256": {
+    "src/deberta.py": "42c0485d22088d852e05716e6189dba45ef09ff0bdda9ab364be7ec7ee6d7565",
+    "scripts/train_deberta.py": "b39e555e5d8c55feccea14a8bf826d9f763473ba03beff723ee29d88d47b0ad3"
+  },
+  "versions": {
+    "torch": "2.15.0",
+    "transformers": "5.22.2",
+    "numpy": "2.4.6",
+    "pandas": "3.1.1",
+    "sentencepiece": "0.2.3"
+  }
+}

@@ -1,0 +1,27 @@
+{
+  "checks": [
+    "original_artifacts_unchanged",
+    "read_only_embedding_cache",
+    "full_validation_id_label_alignment",
+    "recomputed_raw_and_crossfit_metrics",
+    "train_only_cv_folds",
+    "fold_only_scalers",
+    "selected_C_minimizes_training_cv_loss",
+    "classifier_reload"
+  ],
+  "protected_files_sha256": {
+    "results/metrics/embeddings_minilm_chunkmean_validation.json": "aa394ac2ab5c7764a988c45c8bfe5fc37f62599b8aef90a21c45b0853c31a9da",
+    "results/metrics/calibration_study.json": "a524e8c57a8b994cce19eebffe901295d272898afff6e95e9545bc5d34e760a0",
+    "results/models/embeddings__minilm_chunkmean__seed42.joblib": "23b3454bc461ab465e2cd35a95626242da11eec6b101752c172c3944ec913836",
+    "results/predictions/embeddings__minilm_chunkmean__seed42__validation.npz": "47d07bd251adc14604d82ba3c326b0b56da8638efad3b3c65562790fda204d77",
+    "data/splits/manifest.json": "8d85cde8ca34152f77efcde04f2fe5657f23b1d01f96f23db2dd697472ebeb4e",
+    "data/splits/split_ids.csv": "18a431514a6c90aed4b8a60ae408ee47df9a93d317f6e14de937f9ba208d4548",
+    "data/cache/embeddings/documents_08ca467d868cc1675536dc37b76136f8cc46374276736009492bcf8dab370317.sqlite3": "dad2fb785a4c6bf99cf9eca1d10d82ed07b8cbaf14879e53423339f3cf02ad18"
+  },
+  "correct_validation_predictions": 5026,
+  "probability_shape": [
+    11496,
+    3
+  ],
+  "local_test_scored": false
+}

@@ -1,0 +1,172 @@
+{
+  "class_order": [
+    "A wins",
+    "B wins",
+    "tie"
+  ],
+  "validation_rows": 11496,
+  "dataset_sha256": "0692154aaf20fc6649090c3f49b6b5dd1e693a765ecb5f0856ae0da5946f5be2",
+  "split_files_sha256": {
+    "manifest.json": "8d85cde8ca34152f77efcde04f2fe5657f23b1d01f96f23db2dd697472ebeb4e",
+    "split_ids.csv": "18a431514a6c90aed4b8a60ae408ee47df9a93d317f6e14de937f9ba208d4548"
+  },
+  "original_replay_rows": 32,
+  "original_replay_max_probability_difference": 0.0,
+  "original_order": {
+    "log_loss": 1.0776480983778574,
+    "accuracy": 0.3933542101600557,
+    "macro_f1": 0.3077221925748983,
+    "per_class_f1": [
+      0.5058087578194816,
+      0.0,
+      0.41735781990521326
+    ],
+    "ece_top_label": 0.013733448638467744,
+    "ece_classwise_mean": 0.011980421918414724,
+    "ece_classwise": [
+      0.007046232884829194,
+      0.009753034894871025,
+      0.01914199797554395
+    ],
+    "mean_confidence": 0.40650798586482423,
+    "predicted_class_share": [
+      0.721642310368824,
+      0.0,
+      0.2783576896311761
+    ],
+    "confusion_matrix": [
+      [
+        3113,
+        0,
+        900
+      ],
+      [
+        3040,
+        0,
+        891
+      ],
+      [
+        2143,
+        0,
+        1409
+      ]
+    ],
+    "predicted_counts": [
+      8296,
+      0,
+      3200
+    ],
+    "recall": [
+      0.775728881136307,
+      0.0,
+      0.39667792792792794
+    ]
+  },
+  "swapped_order_mapped_back": {
+    "log_loss": 1.078183381116485,
+    "accuracy": 0.3852644398051496,
+    "macro_f1": 0.30360018651658166,
+    "per_class_f1": [
+      0.0,
+      0.49476268412438623,
+      0.4160378754253588
+    ],
+    "ece_top_label": 0.021801749198992398,
+    "ece_classwise_mean": 0.016424392328698093,
+    "ece_classwise": [
+      0.015926884993414686,
+      0.013584642096826496,
+      0.019761649895853096
+    ],
+    "mean_confidence": 0.4063519577907537,
+    "predicted_class_share": [
+      0.0,
+      0.7210334029227558,
+      0.27896659707724425
+    ],
+    "confusion_matrix": [
+      [
+        0,
+        3120,
+        893
+      ],
+      [
+        0,
+        3023,
+        908
+      ],
+      [
+        0,
+        2146,
+        1406
+      ]
+    ],
+    "predicted_counts": [
+      0,
+      8289,
+      3207
+    ],
+    "recall": [
+      0.0,
+      0.7690155176799797,
+      0.3958333333333333
+    ]
+  },
+  "swap_averaged": {
+    "log_loss": 1.0777013258175543,
+    "accuracy": 0.42501739735560196,
+    "macro_f1": 0.42479791820436796,
+    "per_class_f1": [
+      0.427744240482937,
+      0.4262212733894261,
+      0.42042824074074076
+    ],
+    "ece_top_label": 0.04784348168904094,
+    "ece_classwise_mean": 0.014007279090994673,
+    "ece_classwise": [
+      0.010477817821248573,
+      0.011340359277861945,
+      0.0202036601738735
+    ],
+    "mean_confidence": 0.4023863943180977,
+    "predicted_class_share": [
+      0.3569937369519833,
+      0.35073068893528186,
+      0.29227557411273486
+    ],
+    "confusion_matrix": [
+      [
+        1736,
+        1325,
+        952
+      ],
+      [
+        1279,
+        1697,
+        955
+      ],
+      [
+        1089,
+        1010,
+        1453
+      ]
+    ],
+    "predicted_counts": [
+      4104,
+      4032,
+      3360
+    ],
+    "recall": [
+      0.4325940692748567,
+      0.43169676926990586,
+      0.4090653153153153
+    ]
+  },
+  "swap_flip_rate": 0.7317327766179541,
+  "swapped_order_top_counts_before_mapping": [
+    8289,
+    0,
+    3207
+  ],
+  "averaged_predictions": "predictions/deberta__v3xsmall_len256_swapavg__seed42__validation.npz"
+}

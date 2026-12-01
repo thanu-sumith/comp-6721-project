@@ -20,8 +20,8 @@ python -m pip install -r requirements.txt
 |---|---|---|
 | 0 | `python tests/smoke_test.py` | Synthetic-data check that every script runs (numbers are meaningless) |
 | 1 | `python scripts/run_baselines.py` | Class prior, numeric LR / gradient boosting, TF-IDF LR; plain and swap-augmented; 3 seeds; C chosen by train-only grouped CV |
-| 2 | `python scripts/tune_embeddings.py` (Sumith; **must be committed**, see `reports/embedding_tuning.md`) | Tuned frozen MiniLM + LR, C chosen by train-only grouped CV. Optional extra: `python scripts/run_embeddings.py --variant swapaug` (swap-augmented variant, different feature blocks) |
-| 3 | `python scripts/finetune_deberta.py --train-fraction 0.25` (or Sumith's own run) then `python scripts/ingest_predictions.py <probs.npz> --model deberta --variant <name>` | DeBERTa fine-tune on a GPU; `ingest_predictions.py` checks any externally produced file against the saved split before it enters the table |
+| 2 | `python scripts/tune_embeddings.py --results results/reproduce_embedding_tuning` | Tuned frozen MiniLM + LR using the original embedding cache and train-only grouped CV. See [embedding tuning](reports/embedding_tuning.md). |
+| 3 | `python scripts/train_deberta.py --device mps --results results/reproduce_deberta` | Full DeBERTa-v3-xsmall fine-tuning and aligned validation probabilities. See [the experiment report](reports/deberta_training.md) for the answer-order check and calibration. |
 | 3b | `python scripts/finetune_lora.py --qlora --train-fraction 0.25` (GPU) | LoRA/QLoRA on Qwen2.5-1.5B with a 3-way head, swap augmentation; writes validation probabilities in the standard format |
 | 3c | Truncation ablation for the neural models: repeat 3/3b with `--max-len 256`, `512`, `1024` and `--tag len256` etc. | Truncation-length ablation (TF-IDF version is step 7) |
 | 4 | `python scripts/run_calibration.py` | Temperature scaling, ECE, reliability diagrams for every saved prediction file |
@@ -98,6 +98,58 @@ Share the prediction file privately with Avani, then run
 Each report lists whether log loss improved; improvement is not assumed.
 Use a fresh `--results` directory to preserve a previous experiment rather than
 overwriting its predictions.
+
+## Embedding classifier tuning
+
+The first training-only tuning run selected **C=0.001**. Validation accuracy is
+**43.7196%**, raw log loss is **1.075742**, and cross-fitted calibrated log loss is
+**1.060152**. See [the tuning report](reports/embedding_tuning.md) for comparison
+with the original experiment, CV scores and limitations. The team's numerical
+baseline remains stronger; the final local test remains unscored.
+
+The tuning experiment reuses the original document cache in read-only mode. It
+does not load MiniLM, download weights or encode new text. The original dataset,
+split fingerprints and encoder configuration must match the first experiment.
+
+```bash
+python -m unittest discover -s tests -p 'test_*.py' -v
+python scripts/tune_embeddings.py
+python scripts/run_calibration.py --results results/embedding_tuning --pattern 'embeddings__*__validation.npz'
+```
+
+The fixed C grid is `[0.001, 0.01, 0.1, 1.0]`. Each candidate is evaluated on the
+same three prompt-grouped folds inside training. A fresh StandardScaler is fitted
+only on the fitting rows of each fold. Mean fold log loss selects C; validation
+scores do not select hyperparameters. The chosen classifier is fitted on all
+training rows and then evaluated on the shared validation partition. No swap
+augmentation or feature changes are included in this experiment.
+
+Outputs go under `results/embedding_tuning/`, separately from the original run:
+
+- `metrics/selection.json`: candidate/fold scores, fold counts, configuration and provenance.
+- `metrics/embeddings_minilm_chunkmean_tuned_validation.json`: final raw validation results.
+- `predictions/embeddings__minilm_chunkmean_tuned__seed42__validation.npz`: aligned validation probabilities for Avani (Git-ignored).
+- `models/`: fitted classifier and selection configuration (Git-ignored).
+
+Existing experiment files are not overwritten; use a fresh `--results` directory
+for another run. The final local test partition is neither encoded nor scored.
+
+## DeBERTa training
+
+DeBERTa-v3-xsmall completed two epochs of full fine-tuning on the v1 split.
+Validation accuracy was **39.34%** with **1.07765** log loss. Averaging both answer
+orders raised accuracy to **42.50%** with **1.07770** log loss. The run uses a
+balanced 256-token prompt/A/B budget and float32 training.
+
+```bash
+python -m pip install -r requirements-deberta.txt
+python scripts/train_deberta.py --device mps --results results/reproduce_deberta
+python scripts/check_deberta_swap.py --device mps --run results/reproduce_deberta
+```
+
+See [the experiment report](reports/deberta_training.md) for results, preflight
+checks, checkpoint recovery and output formats. The final local test set
+remains unscored.
 
 ## LoRA / QLoRA fine-tuning (Varshain's tasks)
 

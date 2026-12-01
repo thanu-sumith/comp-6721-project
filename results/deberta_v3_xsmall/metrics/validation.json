@@ -1,0 +1,126 @@
+{
+  "model": "microsoft/deberta-v3-xsmall",
+  "revision": "4b419818330868dff6a60ad3e6b1c730f8b8c0c6",
+  "policy": "prompt_cap_balanced_answers_head_tail_v1",
+  "dataset_sha256": "0692154aaf20fc6649090c3f49b6b5dd1e693a765ecb5f0856ae0da5946f5be2",
+  "split_files_sha256": {
+    "manifest.json": "8d85cde8ca34152f77efcde04f2fe5657f23b1d01f96f23db2dd697472ebeb4e",
+    "split_ids.csv": "18a431514a6c90aed4b8a60ae408ee47df9a93d317f6e14de937f9ba208d4548"
+  },
+  "seed": 42,
+  "epochs": 2,
+  "batch_size": 8,
+  "accumulation": 4,
+  "max_length": 256,
+  "prompt_cap": 64,
+  "learning_rate": 2e-05,
+  "weight_decay": 0.01,
+  "warmup_ratio": 0.1,
+  "train_rows": 34487,
+  "validation_rows": 11496,
+  "max_steps": 0,
+  "pilot": false,
+  "class_order": [
+    "A wins",
+    "B wins",
+    "tie"
+  ],
+  "device": "mps",
+  "threads": 4,
+  "precision": "float32",
+  "source_sha256": {
+    "src/deberta.py": "42c0485d22088d852e05716e6189dba45ef09ff0bdda9ab364be7ec7ee6d7565",
+    "scripts/train_deberta.py": "b39e555e5d8c55feccea14a8bf826d9f763473ba03beff723ee29d88d47b0ad3"
+  },
+  "versions": {
+    "torch": "2.15.0",
+    "transformers": "5.22.2",
+    "numpy": "2.4.6",
+    "pandas": "3.1.1",
+    "sentencepiece": "0.2.3"
+  },
+  "status": "complete",
+  "updates": 2156,
+  "parameters": 70831107,
+  "encoder_frozen": false,
+  "encoder_weight_sample": "deberta.encoder.layer.0.attention.self.query_proj.weight",
+  "encoder_weight_change_l2": 0.32703229784965515,
+  "classifier_weight_change_l2": 0.02035694010555744,
+  "validation_metrics": {
+    "log_loss": 1.0776480983778574,
+    "accuracy": 0.3933542101600557,
+    "macro_f1": 0.3077221925748983,
+    "per_class_f1": [
+      0.5058087578194816,
+      0.0,
+      0.41735781990521326
+    ],
+    "ece_top_label": 0.013733448638467744,
+    "ece_classwise_mean": 0.011980421918414724,
+    "ece_classwise": [
+      0.007046232884829194,
+      0.009753034894871025,
+      0.01914199797554395
+    ],
+    "mean_confidence": 0.40650798586482423,
+    "predicted_class_share": [
+      0.721642310368824,
+      0.0,
+      0.2783576896311761
+    ],
+    "log_loss_ci95": [
+      1.0717941969920524,
+      1.0831970918779767
+    ]
+  },
+  "class_prior_metrics": {
+    "log_loss": 1.0972235340239587,
+    "accuracy": 0.34907794015309673,
+    "macro_f1": 0.1725019880929353,
+    "per_class_f1": [
+      0.5175059642788059,
+      0.0,
+      0.0
+    ],
+    "ece_top_label": 1.0122015256464056e-05,
+    "ece_classwise_mean": 3.2051787159259604e-05,
+    "ece_classwise": [
+      1.0122015256464056e-05,
+      4.8077680738889406e-05,
+      3.795566548242535e-05
+    ],
+    "mean_confidence": 0.3490880621683532,
+    "predicted_class_share": [
+      1.0,
+      0.0,
+      0.0
+    ]
+  },
+  "predictions": "predictions/deberta__v3xsmall_len256__seed42__validation.npz",
+  "predictions_sha256": "98282b7b92faea4802960a6d8a35f5d89e93a7d5a27e26e80c30267da4e1dd9e",
+  "token_cache": "tokens_631eb0e4994dc42c212e7fa9f75e5437151078022915b0727f1c1a504e637e12.npz",
+  "truncated_fields": [
+    9905,
+    30304,
+    30514
+  ],
+  "original_tokens": [
+    3737655,
+    13273891,
+    13357212
+  ],
+  "retained_tokens": [
+    1350691,
+    4434864,
+    4440191
+  ],
+  "elapsed_seconds": 5034.908299292,
+  "local_test_scored": false,
+  "selection": "fixed_epoch_budget_no_validation_epoch_selection",
+  "python": "3.11.4",
+  "limitations": [
+    "Existing v1 response-pair overlap remains documented.",
+    "Long inputs are truncated using a fixed balanced head/tail budget.",
+    "Single training seed; validation is a development result, not a final test score."
+  ]
+}

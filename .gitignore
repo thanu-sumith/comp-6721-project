@@ -13,3 +13,11 @@ data/splits/*
 data/cache/
 results/predictions/
 results/models/
+results/embedding_tuning/predictions/
+results/embedding_tuning/models/
+results/deberta_v3_xsmall/checkpoints/
+results/deberta_v3_xsmall/model/
+results/deberta_v3_xsmall/predictions/
+results/deberta_pilot*/
+results/reproduce_deberta/
+results/reproduce_embedding_tuning/
