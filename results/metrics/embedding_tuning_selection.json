@@ -1,0 +1,223 @@
+{
+  "dataset_sha256": "0692154aaf20fc6649090c3f49b6b5dd1e693a765ecb5f0856ae0da5946f5be2",
+  "split_files_sha256": {
+    "manifest.json": "8d85cde8ca34152f77efcde04f2fe5657f23b1d01f96f23db2dd697472ebeb4e",
+    "split_ids.csv": "18a431514a6c90aed4b8a60ae408ee47df9a93d317f6e14de937f9ba208d4548"
+  },
+  "encoder": {
+    "model": "sentence-transformers/all-MiniLM-L6-v2",
+    "revision": "c9745ed1d9f207416be6d2e6f8de32d1f16199bf",
+    "max_tokens": 256,
+    "pooling": "token_chunks_length_weighted_mean_l2_v1",
+    "versions": {
+      "numpy": "2.4.6",
+      "pandas": "3.1.1",
+      "scikit-learn": "1.9.1",
+      "scipy": "1.17.1",
+      "torch": "2.15.0",
+      "sentence-transformers": "5.7.0",
+      "transformers": "5.22.2",
+      "tokenizers": "0.23.3",
+      "python": "3.11.4"
+    },
+    "dimension": 384
+  },
+  "cache": {
+    "cache_file": "documents_08ca467d868cc1675536dc37b76136f8cc46374276736009492bcf8dab370317.sqlite3",
+    "unique_cache_hits": 131525,
+    "new_texts_encoded": 0,
+    "access": "read_only"
+  },
+  "selection_partition": "train",
+  "local_test_scored": false,
+  "versions": {
+    "numpy": "2.4.6",
+    "pandas": "3.1.1",
+    "scikit-learn": "1.9.1",
+    "scipy": "1.17.1",
+    "joblib": "1.6.0",
+    "python": "3.11.4"
+  },
+  "source_sha256": {
+    "src/embedding_tuning.py": "f6ad298854786d561ada53adaf69483cc6609f7eb9415ef7eb9fc5b6bf0f48db",
+    "scripts/tune_embeddings.py": "022b52f0d2f93165557787445f04d461e1191f7abdc82b1602e3978d9acf7308",
+    "src/embeddings.py": "01835a8cb8567dc204394a2c7233da1280547d8e3488d89ea4148018d23e5eca"
+  },
+  "selection": {
+    "protocol": "train_only_grouped_cv_3fold",
+    "metric": "log_loss",
+    "grid": [
+      0.001,
+      0.01,
+      0.1,
+      1.0
+    ],
+    "seed": 42,
+    "training_rows": 34487,
+    "folds": [
+      {
+        "fold": 0,
+        "fit_rows": 22990,
+        "evaluation_rows": 11497,
+        "prompt_group_overlap": 0,
+        "evaluation_indices_sha256": "611ee5f61ecd99043a8ca6ed5e79a80c0e4831fab77b9f242ddf6e9e2d1d78f6"
+      },
+      {
+        "fold": 1,
+        "fit_rows": 22993,
+        "evaluation_rows": 11494,
+        "prompt_group_overlap": 0,
+        "evaluation_indices_sha256": "8ef1ad16c019bfc1c36fe2a5c7b782823b1070a62559014b69cece0855272606"
+      },
+      {
+        "fold": 2,
+        "fit_rows": 22991,
+        "evaluation_rows": 11496,
+        "prompt_group_overlap": 0,
+        "evaluation_indices_sha256": "3f9043dc1d2d037ac4555e277cfcbaa77c3c949a276ec6b3919fc1753f997f59"
+      }
+    ],
+    "scaler_fit": "training portion of each fold only",
+    "candidates": [
+      {
+        "C": 0.001,
+        "folds": [
+          {
+            "fold": 0,
+            "log_loss": 1.0900170803070068,
+            "scaler_fit_rows": 22990,
+            "iterations": [
+              51
+            ],
+            "seconds": 1.7433780419999039
+          },
+          {
+            "fold": 1,
+            "log_loss": 1.1017582416534424,
+            "scaler_fit_rows": 22993,
+            "iterations": [
+              47
+            ],
+            "seconds": 1.599211582999942
+          },
+          {
+            "fold": 2,
+            "log_loss": 1.1016355752944946,
+            "scaler_fit_rows": 22991,
+            "iterations": [
+              45
+            ],
+            "seconds": 1.5278948330001185
+          }
+        ],
+        "mean_log_loss": 1.0978036324183147,
+        "std_log_loss": 0.005506151535358013
+      },
+      {
+        "C": 0.01,
+        "folds": [
+          {
+            "fold": 0,
+            "log_loss": 1.138654351234436,
+            "scaler_fit_rows": 22990,
+            "iterations": [
+              104
+            ],
+            "seconds": 2.856596999999965
+          },
+          {
+            "fold": 1,
+            "log_loss": 1.1530935764312744,
+            "scaler_fit_rows": 22993,
+            "iterations": [
+              96
+            ],
+            "seconds": 2.639481250000017
+          },
+          {
+            "fold": 2,
+            "log_loss": 1.154423475265503,
+            "scaler_fit_rows": 22991,
+            "iterations": [
+              100
+            ],
+            "seconds": 2.8599751249998917
+          }
+        ],
+        "mean_log_loss": 1.148723800977071,
+        "std_log_loss": 0.007140845949741577
+      },
+      {
+        "C": 0.1,
+        "folds": [
+          {
+            "fold": 0,
+            "log_loss": 1.1575647592544556,
+            "scaler_fit_rows": 22990,
+            "iterations": [
+              183
+            ],
+            "seconds": 4.74813595899991
+          },
+          {
+            "fold": 1,
+            "log_loss": 1.174116611480713,
+            "scaler_fit_rows": 22993,
+            "iterations": [
+              136
+            ],
+            "seconds": 3.6170863330000884
+          },
+          {
+            "fold": 2,
+            "log_loss": 1.176584243774414,
+            "scaler_fit_rows": 22991,
+            "iterations": [
+              142
+            ],
+            "seconds": 3.8178577080000196
+          }
+        ],
+        "mean_log_loss": 1.169421871503194,
+        "std_log_loss": 0.008444549936443013
+      },
+      {
+        "C": 1.0,
+        "folds": [
+          {
+            "fold": 0,
+            "log_loss": 1.161737322807312,
+            "scaler_fit_rows": 22990,
+            "iterations": [
+              232
+            ],
+            "seconds": 5.9227407089999815
+          },
+          {
+            "fold": 1,
+            "log_loss": 1.1769354343414307,
+            "scaler_fit_rows": 22993,
+            "iterations": [
+              142
+            ],
+            "seconds": 3.8849010419999104
+          },
+          {
+            "fold": 2,
+            "log_loss": 1.1797409057617188,
+            "scaler_fit_rows": 22991,
+            "iterations": [
+              152
+            ],
+            "seconds": 4.02408079199995
+          }
+        ],
+        "mean_log_loss": 1.172804554303487,
+        "std_log_loss": 0.007909082425286405
+      }
+    ],
+    "complete": true,
+    "selected_C": 0.001,
+    "selected_mean_log_loss": 1.0978036324183147
+  }
+}

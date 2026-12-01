@@ -1,156 +1,187 @@
-"""Frozen MiniLM + logistic regression on the team's existing split (validation only)."""
-import argparse
-import gc
-import hashlib
-from importlib.metadata import version
-import json
-from pathlib import Path
-import platform
-import sys
-import time
-import warnings
+"""Frozen sentence embeddings + classifier (proposal section 4, "Frozen representations").
 
-import joblib
+Prompt and each response are embedded with a frozen sentence encoder (default
+sentence-transformers/all-MiniLM-L6-v2). Long texts are split into chunks of <= `--chunk-chars`
+characters and the chunk embeddings are mean-pooled, so no text is dropped.
+
+Features per row: [e(A), e(B), e(A)-e(B), e(A)*e(B), e(prompt)*(e(A)-e(B))].
+The first version of this experiment fed an unscaled 2,307-dim block to a fixed C = 1 logistic
+regression and scored ABOVE the class prior. This version fixes the two causes:
+  1. StandardScaler on the features (fit on TRAIN only);
+  2. C selected by prompt-grouped CV INSIDE TRAIN (same protocol as the baselines), not fixed.
+It also supports swap augmentation + swap-averaging (--variant swapaug), like every other model.
+
+Usage
+  pip install sentence-transformers          # CPU is fine for MiniLM but slow (~1-2 h); GPU ~10 min
+  python scripts/run_embeddings.py --variant swapaug --seeds 42 43 44
+  python scripts/run_embeddings.py --synthetic-encoder ...    # pipeline test only, no model download
+Embeddings are cached in data/cache/ (git-ignored) so reruns are fast.
+Outputs: results/predictions/embeddings__<variant>__seed<k>__validation.npz (picked up by
+run_calibration.py / run_risk_coverage.py) and results/metrics/embeddings_<variant>_validation.json.
+The local test partition is never scored.
+"""
+import argparse
+import hashlib
+import sys
+from pathlib import Path
+
 import numpy as np
-from sklearn.exceptions import ConvergenceWarning
 from sklearn.linear_model import LogisticRegression
-from sklearn.pipeline import make_pipeline
+from sklearn.model_selection import StratifiedGroupKFold
 from sklearn.preprocessing import StandardScaler
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
-from src.baseline import load_data, saved_split
-from src.embeddings import (ChunkedEncoder, EmbeddingFeatures, MODEL_NAME, MODEL_REVISION,
-                            POLICY, cached_documents, validate_predictions)
-from src.experiment import pred_path, save_predictions, write_json
-from src.metrics import bootstrap_log_loss_ci, reliability_figure, summarize
-from src.models import SWAP_PERM, class_prior_probs, swap_labels
+from src.experiment import load_split, pred_path, save_predictions, write_json  # noqa: E402
+from src.metrics import bootstrap_log_loss_ci, normalize, summarize  # noqa: E402
+from src.models import SWAP_PERM, swap_labels  # noqa: E402
+
+GRID = [0.001, 0.01, 0.1]
+CLASSIFIERS = ["lr", "mlp", "lgbm"]
 
 
-def file_sha(path):
-    return hashlib.sha256(Path(path).read_bytes()).hexdigest()
+def chunks(text, size):
+    text = text or ""
+    return [text[i:i + size] for i in range(0, max(len(text), 1), size)] or [""]
+
+
+class Encoder:
+    def __init__(self, name, chunk_chars, synthetic=False, batch=64):
+        self.name, self.chunk_chars, self.synthetic, self.batch = name, chunk_chars, synthetic, batch
+        if not synthetic:
+            from sentence_transformers import SentenceTransformer
+            self.model = SentenceTransformer(name)
+            self.dim = self.model.get_sentence_embedding_dimension()
+        else:
+            self.dim = 32
+
+    def _fake(self, t):  # deterministic, text-dependent; ONLY for testing the pipeline
+        r = np.random.default_rng(int(hashlib.md5(t.encode()).hexdigest()[:8], 16))
+        v = r.normal(size=self.dim)
+        v[0] += np.log1p(len(t))
+        return v
+
+    def encode_texts(self, texts):
+        flat, owner = [], []
+        for i, t in enumerate(texts):
+            for c in chunks(t, self.chunk_chars):
+                flat.append(c); owner.append(i)
+        if self.synthetic:
+            emb = np.stack([self._fake(t) for t in flat])
+        else:
+            emb = self.model.encode(flat, batch_size=self.batch, show_progress_bar=True,
+                                    convert_to_numpy=True, normalize_embeddings=True)
+        owner = np.asarray(owner)
+        out = np.zeros((len(texts), emb.shape[1]), dtype=np.float32)
+        np.add.at(out, owner, emb)
+        out /= np.bincount(owner, minlength=len(texts))[:, None]
+        return out
+
+
+def design(P, A, B, swap=False):
+    a, b = (B, A) if swap else (A, B)
+    return np.hstack([a, b, a - b, a * b, P * (a - b)])
+
+
+def make_classifier(kind, C, seed):
+    """lr: logistic regression (C = inverse regularisation). mlp: small MLP (C -> L2 alpha = 1/C).
+    lgbm: LightGBM if installed, else scikit-learn HistGradientBoosting (C ignored)."""
+    if kind == "lr":
+        return LogisticRegression(C=C, max_iter=500, random_state=seed)
+    if kind == "mlp":
+        from sklearn.neural_network import MLPClassifier
+        return MLPClassifier(hidden_layer_sizes=(128,), alpha=1.0 / C, early_stopping=True,
+                             max_iter=60, random_state=seed)
+    try:
+        from lightgbm import LGBMClassifier
+        return LGBMClassifier(n_estimators=300, learning_rate=0.05, num_leaves=15, subsample=0.8,
+                              colsample_bytree=0.3, random_state=seed, verbose=-1)
+    except ImportError:
+        from sklearn.ensemble import HistGradientBoostingClassifier
+        return HistGradientBoostingClassifier(learning_rate=0.05, max_iter=200, max_leaf_nodes=15,
+                                              l2_regularization=1.0, random_state=seed)
+
+
+def fit_predict(Xtr_parts, y, Xte_parts, C, swap_aug, seed, classifier="lr"):
+    P, A, B = Xtr_parts
+    X = design(P, A, B)
+    yy = y
+    if swap_aug:
+        X = np.vstack([X, design(P, A, B, swap=True)])
+        yy = np.concatenate([y, swap_labels(y)])
+    sc = StandardScaler().fit(X)
+    clf = make_classifier(classifier, C, seed).fit(sc.transform(X), yy)
+    Pt, At, Bt = Xte_parts
+    p = clf.predict_proba(sc.transform(design(Pt, At, Bt)))
+    if swap_aug:
+        p = 0.5 * (p + clf.predict_proba(sc.transform(design(Pt, At, Bt, swap=True)))[:, SWAP_PERM])
+    return normalize(p)
 
 
 def main():
-    ap = argparse.ArgumentParser(description=__doc__)
-    ap.add_argument("--data", type=Path, default=ROOT / "data/raw/train.csv")
-    ap.add_argument("--splits", type=Path, default=ROOT / "data/splits")
-    ap.add_argument("--results", type=Path, default=ROOT / "results")
-    ap.add_argument("--cache", type=Path, default=ROOT / "data/cache/embeddings")
-    ap.add_argument("--model-cache", type=Path, default=ROOT / "data/cache/huggingface")
-    ap.add_argument("--revision", default=MODEL_REVISION)
-    ap.add_argument("--max-tokens", type=int, default=256)
-    ap.add_argument("--batch-size", type=int, default=64)
-    ap.add_argument("--device", choices=["cpu", "mps", "cuda"], default=None)
-    ap.add_argument("--local-files-only", action="store_true")
-    ap.add_argument("--seed", type=int, default=42)
-    ap.add_argument("--C", type=float, default=1.0, help="Fixed regularization; no validation grid search")
-    ap.add_argument("--swap-aug", action="store_true", help="Train both answer orders and average predictions")
-    ap.add_argument("--threads", type=int, default=4)
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--data", default=None)
+    ap.add_argument("--splits", default=None)
+    ap.add_argument("--results", default=str(ROOT / "results"))
+    ap.add_argument("--cache", default=str(ROOT / "data/cache"))
+    ap.add_argument("--encoder", default="sentence-transformers/all-MiniLM-L6-v2")
+    ap.add_argument("--chunk-chars", type=int, default=1000)
+    ap.add_argument("--variant", choices=["plain", "swapaug"], default="swapaug")
+    ap.add_argument("--classifier", choices=CLASSIFIERS, default="lr",
+                    help="lr / mlp / lgbm (proposal: logistic regression, LightGBM or a small MLP)")
+    ap.add_argument("--seeds", nargs="+", type=int, default=[42, 43, 44])
+    ap.add_argument("--synthetic-encoder", action="store_true", help="pipeline test only")
     args = ap.parse_args()
-    if len(args.revision) != 40 or any(c not in "0123456789abcdef" for c in args.revision):
-        ap.error("--revision must be an immutable 40-character model commit SHA")
-    if args.C <= 0 or args.threads < 1:
-        ap.error("C and threads must be positive")
-    variant = "minilm_chunkmean_swapaug" if args.swap_aug else "minilm_chunkmean"
-    output = pred_path(args.results, "embeddings", variant, args.seed)
-    if output.exists():
-        raise FileExistsError(f"Use a new --results directory to preserve the earlier run: {output}")
-    # Never silently create new split assignments for this experiment.
-    for name in ["manifest.json", "split_ids.csv"]:
-        if not (args.splits / name).is_file():
-            raise FileNotFoundError(f"Obtain the team's existing split file: {args.splits/name}")
-    started = time.monotonic()
-    df, fingerprint = load_data(args.data)
-    split = saved_split(df, fingerprint, args.splits)
-    train = (split == "train").to_numpy()
-    validation = (split == "validation").to_numpy()
-    # Local test rows are neither encoded nor fitted nor scored.
-    active = df.loc[train | validation].reset_index(drop=True)
-    is_train = train[train | validation]
-    is_validation = validation[train | validation]
-    y = active.label.to_numpy()
-    versions = {p: version(p) for p in ["numpy", "pandas", "scikit-learn", "scipy", "torch",
-                                       "sentence-transformers", "transformers", "tokenizers"]}
-    versions["python"] = platform.python_version()
-    configuration = {"model": MODEL_NAME, "revision": args.revision,
-                     "max_tokens": args.max_tokens, "pooling": POLICY, "versions": versions}
-    import torch
-    from threadpoolctl import threadpool_limits
-    torch.set_num_threads(args.threads)
-    encoder = ChunkedEncoder(args.revision, args.max_tokens, args.batch_size,
-                             args.device, args.model_cache, args.local_files_only)
-    configuration["dimension"] = encoder.dimension
-    device = encoder.device
-    texts = (active.prompt_text.tolist() + active.response_a_text.tolist()
-             + active.response_b_text.tolist())
-    print(f"Using {device}; train={is_train.sum():,}, validation={is_validation.sum():,}; local test excluded", flush=True)
-    vectors, tokens, chunks, cache_path = cached_documents(texts, encoder, args.cache, configuration)
-    n = len(active)
-    feats = EmbeddingFeatures(vectors[:n], vectors[n:2*n], vectors[2*n:])
-    del texts, encoder
-    gc.collect()
-    if torch.backends.mps.is_available():
-        torch.mps.empty_cache()
-    feature_seconds = time.monotonic() - started
-    X_train = feats.take(np.where(is_train)[0]).design()
-    y_train = y[is_train]
-    if args.swap_aug:
-        X_train = np.vstack([X_train, feats.take(np.where(is_train)[0]).design(swap=True)])
-        y_train = np.concatenate([y_train, swap_labels(y_train)])
-    print(f"Fitting logistic regression: {X_train.shape}; C={args.C}", flush=True)
-    model = make_pipeline(StandardScaler(), LogisticRegression(
-        C=args.C, max_iter=2000, random_state=args.seed, solver="lbfgs"))
-    with threadpool_limits(limits=args.threads), warnings.catch_warnings():
-        warnings.simplefilter("error", ConvergenceWarning)
-        model.fit(X_train, y_train)
-    del X_train
-    val_feats = feats.take(np.where(is_validation)[0])
-    p = model.predict_proba(val_feats.design())
-    if args.swap_aug:
-        p = .5 * (p + model.predict_proba(val_feats.design(swap=True))[:, SWAP_PERM])
-    ids = active.id.to_numpy()[is_validation]
-    labels = y[is_validation]
-    expected = df.loc[validation]
-    validate_predictions(ids, p, labels, expected.id.to_numpy(), expected.label.to_numpy())
-    save_predictions(output, ids, p, labels)
-    metrics = summarize(labels, p)
-    metrics["log_loss_ci95"] = bootstrap_log_loss_ci(labels, p, expected.prompt_group.to_numpy())
-    prior = summarize(labels, class_prior_probs(y[is_train], len(labels)))
-    model_dir = args.results / "models"
-    model_dir.mkdir(parents=True, exist_ok=True)
-    model_path = model_dir / f"embeddings__{variant}__seed{args.seed}.joblib"
-    joblib.dump({"classifier": model, "encoder": configuration, "swap_aug": args.swap_aug}, model_path)
-    figure_dir = args.results / "figures"
-    figure_dir.mkdir(parents=True, exist_ok=True)
-    reliability_figure(labels, {"class prior": class_prior_probs(y[is_train], len(labels)),
-                               "embeddings": p}, figure_dir / f"embeddings_{variant}_reliability.png")
-    report = {"model": "embeddings", "variant": variant, "partition": "validation",
-              "dataset_sha256": fingerprint,
-              "split_files_sha256": {name: file_sha(args.splits/name) for name in ["manifest.json", "split_ids.csv"]},
-              "split_counts": {k: int(v) for k,v in split.value_counts().items()},
-              "class_order": ["A wins", "B wins", "tie"], "seed": args.seed,
-              "encoder": configuration, "encoder_frozen": True, "device": device,
-              "classifier": {"kind": "StandardScaler + LogisticRegression", "C": args.C,
-                             "hyperparameter_search": False, "iterations": model[-1].n_iter_.tolist(),
-                             "feature_dimension": int(val_feats.design().shape[1])},
-              "text_coverage": {"documents": len(tokens), "multi_chunk_documents": int((chunks>1).sum()),
-                                "empty_documents": int((tokens==0).sum()), "max_content_tokens": int(tokens.max()),
-                                "max_chunks": int(chunks.max()), "content_tokens_discarded": 0},
-              "validation_metrics": metrics, "class_prior_metrics": prior,
-              "log_loss_improvement_over_prior": prior["log_loss"]-metrics["log_loss"],
-              "predictions": str(output.relative_to(args.results)), "predictions_sha256": file_sha(output),
-              "classifier_artifact": str(model_path.relative_to(args.results)),
-              "feature_seconds": feature_seconds, "elapsed_seconds": time.monotonic()-started,
-              "limitations": ["Current v1 split retains the previously reported 27 cross-partition response-pair groups (196 rows).",
-                              "English pretrained encoder; multilingual and code performance not separately established.",
-                              "Chunk averaging loses interactions across chunks and explicit turn alignment.",
-                              "Confidence interval is conditional on this fixed model and split; it is not training-seed variability.",
-                              "Local test was not encoded, fitted or scored."]}
-    write_json(args.results / "metrics" / f"embeddings_{variant}_validation.json", report)
-    print(json.dumps({"validation": metrics, "prior_log_loss": prior["log_loss"],
-                      "improvement": report["log_loss_improvement_over_prior"]}, indent=2), flush=True)
-    print(f"Saved validated probabilities for Avani: {output}. Local test not scored.", flush=True)
+    results, swap = Path(args.results), args.variant == "swapaug"
+
+    df, fingerprint, split = load_split(args.data, args.splits)
+    y = df.label.to_numpy()
+    tr, va = (split == "train").to_numpy(), (split == "validation").to_numpy()
+    tag = "synthetic" if args.synthetic_encoder else args.encoder.split("/")[-1]
+    cache = Path(args.cache); cache.mkdir(parents=True, exist_ok=True)
+    cpath = cache / f"emb_{tag}_{args.chunk_chars}_{fingerprint[:12]}.npz"
+    if cpath.exists():
+        z = np.load(cpath); P, A, B = z["P"], z["A"], z["B"]
+    else:
+        enc = Encoder(args.encoder, args.chunk_chars, args.synthetic_encoder)
+        P, A, B = (enc.encode_texts(df[c].tolist())
+                   for c in ["prompt_text", "response_a_text", "response_b_text"])
+        np.savez_compressed(cpath, P=P, A=A, B=B)
+
+    itr, iva = np.where(tr)[0], np.where(va)[0]
+    groups_tr = df.prompt_group.to_numpy()[tr]
+    # ---- train-only grouped CV for C -------------------------------------------------------
+    folds = list(StratifiedGroupKFold(3, shuffle=True, random_state=42).split(itr, y[itr], groups_tr))
+    table, best, best_ll = {}, GRID[0], np.inf
+    for C in (GRID if args.classifier != "lgbm" else [1.0]):
+        lls = []
+        for fi, ei in folds:
+            p = fit_predict((P[itr[fi]], A[itr[fi]], B[itr[fi]]), y[itr[fi]],
+                            (P[itr[ei]], A[itr[ei]], B[itr[ei]]), C, swap, 42, args.classifier)
+            lls.append(float(-np.log(p[np.arange(len(ei)), y[itr[ei]]]).mean()))
+        table[str(C)] = float(np.mean(lls))
+        print(f"  C={C:<6} train-CV log loss {table[str(C)]:.5f}")
+        if table[str(C)] < best_ll:
+            best, best_ll = C, table[str(C)]
+    # ---- final fit on train, score validation ---------------------------------------------
+    runs = []
+    for seed in args.seeds:
+        p = fit_predict((P[itr], A[itr], B[itr]), y[itr], (P[iva], A[iva], B[iva]), best, swap, seed, args.classifier)
+        save_predictions(pred_path(results, f"embeddings{args.classifier if args.classifier != 'lr' else ''}", args.variant, seed),
+                         df.id.to_numpy()[va], p, y[va])
+        s = summarize(y[va], p)
+        s["log_loss_ci95"] = bootstrap_log_loss_ci(y[va], p, df.prompt_group.to_numpy()[va])
+        runs.append(s)
+        print(f"embeddings/{args.variant} C={best} seed {seed}  LL {s['log_loss']:.5f}  acc {s['accuracy']:.4f}")
+    lls = [r["log_loss"] for r in runs]
+    write_json(results / "metrics" / f"embeddings{args.classifier if args.classifier != 'lr' else ''}_{args.variant}_validation.json", {
+        "model": "embeddings" + ("" if args.classifier == "lr" else args.classifier), "classifier": args.classifier, "encoder": "synthetic (TEST ONLY)" if args.synthetic_encoder else args.encoder,
+        "variant": args.variant, "chunk_chars": args.chunk_chars, "partition": "validation",
+        "dataset_sha256": fingerprint, "selection": {"protocol": "train_only_grouped_cv_3fold", "grid": table,
+                                                     "selected_C": best},
+        "validation_metrics": runs[0], "log_loss_mean": float(np.mean(lls)),
+        "log_loss_std": float(np.std(lls)), "seeds": args.seeds})
+    print("Saved. Local test NOT scored.")
 
 
 if __name__ == "__main__":

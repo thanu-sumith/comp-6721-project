@@ -94,19 +94,44 @@ def main():
             "seeds": v.get("seeds"), "note": "",
         })
 
-    emb = load(R / "metrics" / "embeddings_minilm_chunkmean_validation.json")
-    if emb:
+    for emb_path in sorted((R / "metrics").glob("embeddings_*_validation.json")):
+        emb = json.loads(emb_path.read_text())
         vm = emb["validation_metrics"]
-        c = cal_sum.get("embeddings/minilm_chunkmean", {})
+        variant = emb.get("variant", emb_path.stem.replace("embeddings_", "").replace("_validation", ""))
+        c = cal_sum.get(f"{emb.get('model', 'embeddings')}/{variant}", {})
+        sel = emb.get("selection", {})
         rows.append({
-            "model": "MiniLM + LR (Sumith)", "variant": "minilm_chunkmean",
-            "selection": "none (fixed C = 1)",
-            "log_loss": vm["log_loss"], "log_loss_std": None,
+            "model": f"frozen embeddings + {str(emb.get('classifier', 'lr')).upper()}", "variant": variant,
+            "selection": ("train-CV (3-fold, prompt-grouped)" if "train_only" in str(sel.get("protocol"))
+                          else "none (fixed C = 1)"),
+            "log_loss": emb.get("log_loss_mean", vm["log_loss"]), "log_loss_std": emb.get("log_loss_std"),
             "accuracy": vm["accuracy"], "macro_f1": vm["macro_f1"],
             "log_loss_cal": c.get("log_loss_after"),
             "ece": vm.get("ece_top_label"), "ece_cal": c.get("ece_after"),
-            "note": "frozen encoder; accuracy gain is real, raw log loss is above the prior",
+            "note": f"frozen encoder {emb.get('encoder', '')}".strip(),
         })
+
+    for dpath in sorted((R / "metrics").glob("deberta_*_validation.json")):
+        d = json.loads(dpath.read_text())
+        vm = d["validation_metrics"]
+        c = cal_sum.get(f"deberta/{d['variant']}", {})
+        rows.append({
+            "model": f"DeBERTa ({d.get('train_fraction', 1.0):.0%} of train)", "variant": d["variant"],
+            "selection": "none (fixed hyperparameters)", "log_loss": vm["log_loss"], "log_loss_std": None,
+            "accuracy": vm["accuracy"], "macro_f1": vm["macro_f1"],
+            "log_loss_cal": c.get("log_loss_after"), "ece": vm.get("ece_top_label"),
+            "ece_cal": c.get("ece_after"), "note": d.get("base_model", "")})
+
+    for lpath in sorted((R / "metrics").glob("lora_*_validation.json")):
+        d = json.loads(lpath.read_text())
+        vm = d["validation_metrics"]
+        c = cal_sum.get(f"lora/{d['variant']}", {})
+        rows.append({
+            "model": f"{'QLoRA' if d.get('qlora') else 'LoRA'} ({d.get('train_fraction', 1.0):.0%} of train, max {d.get('max_len')} tok)",
+            "variant": d["variant"], "selection": "none (fixed hyperparameters)",
+            "log_loss": vm["log_loss"], "log_loss_std": None, "accuracy": vm["accuracy"],
+            "macro_f1": vm["macro_f1"], "log_loss_cal": c.get("log_loss_after"),
+            "ece": vm.get("ece_top_label"), "ece_cal": c.get("ece_after"), "note": d.get("base_model", "")})
 
     bias = load(R / "metrics" / "bias_analysis.json")
     if bias:

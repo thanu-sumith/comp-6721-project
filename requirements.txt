@@ -1,7 +1,14 @@
-numpy
-pandas
-matplotlib
-scikit-learn>=1.1
+# Core (all baselines, calibration, E1/E3, error analysis). Versions used for the reported results:
+numpy>=2.0            # results produced with 2.4.6
+pandas>=2.2           # 3.0.6
+matplotlib>=3.8       # 3.11.2
+scikit-learn>=1.5     # 1.9.1
+scipy
 jupyterlab
 ipykernel
-scipy
+# Optional, only for the frozen-embedding and DeBERTa experiments (GPU recommended for DeBERTa):
+# sentence-transformers
+# torch
+# transformers
+# sentencepiece
+# accelerate

@@ -93,7 +93,7 @@ script successfully consumed the prediction file.
 ```bash
 python -m pip install -r requirements-embeddings.txt
 python -m unittest discover -s tests -p test_embeddings.py -v
-python scripts/run_embeddings.py --device mps --results results/reproduction
+python scripts/run_embeddings_original.py --device mps --results results/reproduction
 python scripts/run_calibration.py --results results/reproduction --pattern 'embeddings__*__validation.npz'
 ```
 

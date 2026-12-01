@@ -1,3 +1,5 @@
+> **Superseded.** This is the Week 8 snapshot (data audit and class-prior baseline only). The numerical, TF-IDF, calibration, E1 and E3 results are now complete; see `final_report.md` and `results_table.md`.
+
 # First-draft report — NLP-3
 
 ## Problem and scope

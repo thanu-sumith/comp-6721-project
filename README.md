@@ -2,50 +2,47 @@
 
 Predict human preferences between two chatbot responses: **A wins**, **B wins**, or **tie**. Inputs are the prompt and both responses. The primary metric is multiclass log loss; secondary metrics are accuracy and macro F1.
 
-## Start here
-
-Run these commands from this repository folder. Use a separate virtual environment for this project (Python 3.11+ recommended).
+## Reproduce everything (run from the repository root)
 
 ```bash
-python3 -m venv .venv
-source .venv/bin/activate
+python3 -m venv .venv && source .venv/bin/activate
 python -m pip install -r requirements.txt
-python -m jupyterlab
 ```
 
-Download `train.csv` yourself from the [LLM Classification Finetuning competition](https://www.kaggle.com/competitions/llm-classification-finetuning/data), after accepting its access terms, and put it in `data/raw/train.csv`. Do not commit the dataset or Kaggle credentials.
+1. Download `train.csv` from the [LLM Classification Finetuning competition](https://www.kaggle.com/competitions/llm-classification-finetuning/data) (accept the terms) into `data/raw/train.csv`. The dataset is never committed.
+2. Create the fixed split (seed 42, prompt-grouped, ~60/20/20). It is written to `data/splits/` (git-ignored). **Teammates must use identical files**; share them privately, or regenerate with the same data and library versions:
+   ```bash
+   python -m src.baseline
+   ```
+3. Run the experiments in this order (each writes to `results/`; none of them score the local test partition):
 
-Open `notebooks/01_data_exploration.ipynb` and run its cells in order. It inspects the data, saves fixed prompt-grouped split IDs, and evaluates a class-prior baseline on validation data. It stops with a helpful message if the dataset is missing. Data exploration and the class-prior validation baseline have been completed. See [the first-draft report](reports/first_draft_report.md) for measured findings and the remaining response-overlap review.
+| Step | Command | What it produces |
+|---|---|---|
+| 0 | `python tests/smoke_test.py` | Synthetic-data check that every script runs (numbers are meaningless) |
+| 1 | `python scripts/run_baselines.py` | Class prior, numeric LR / gradient boosting, TF-IDF LR; plain and swap-augmented; 3 seeds; C chosen by train-only grouped CV |
+| 2 | `python scripts/tune_embeddings.py` (Sumith; **must be committed**, see `reports/embedding_tuning.md`) | Tuned frozen MiniLM + LR, C chosen by train-only grouped CV. Optional extra: `python scripts/run_embeddings.py --variant swapaug` (swap-augmented variant, different feature blocks) |
+| 3 | `python scripts/finetune_deberta.py --train-fraction 0.25` (or Sumith's own run) then `python scripts/ingest_predictions.py <probs.npz> --model deberta --variant <name>` | DeBERTa fine-tune on a GPU; `ingest_predictions.py` checks any externally produced file against the saved split before it enters the table |
+| 3b | `python scripts/finetune_lora.py --qlora --train-fraction 0.25` (GPU) | LoRA/QLoRA on Qwen2.5-1.5B with a 3-way head, swap augmentation; writes validation probabilities in the standard format |
+| 3c | Truncation ablation for the neural models: repeat 3/3b with `--max-len 256`, `512`, `1024` and `--tag len256` etc. | Truncation-length ablation (TF-IDF version is step 7) |
+| 4 | `python scripts/run_calibration.py` | Temperature scaling, ECE, reliability diagrams for every saved prediction file |
+| 5 | `python scripts/run_bias_analysis.py` | E1: length, position (A/B flip) and author-style analysis |
+| 6 | `python scripts/run_data_efficiency.py` | E3: learning curves and label-noise audit |
+| 7 | `python scripts/run_truncation_ablation.py` | Truncation-length ablation (TF-IDF) |
+| 8 | `python scripts/run_error_analysis.py` | Confusion, slices, tie recall, high-confidence errors |
+| 9 | `python scripts/run_risk_coverage.py` then `python scripts/run_cascade.py --cheap numeric_hgb__swapaug --strong lora__qlora` | E2: abstention curves, and a cascade that routes low-confidence pairs from the cheap model to the LoRA model (with a random-routing control) |
+| 10 | `python scripts/summarize_results.py` | Writes `reports/results_table.md` |
+| 11 (once, at the very end) | `python scripts/run_local_test.py --model numeric_hgb --variant swapaug --temperature <T from calibration_study.json>` | One-shot local-test score; refuses to run twice |
+| 12 | `python scripts/make_submission.py --model numeric_hgb --variant swapaug` (needs `data/raw/test.csv`), **or** for a neural model run it with `--kaggle-test data/raw/test.csv` then `python scripts/submission_from_probs.py results/predictions/<name>__kaggle_test.npz` | `submission.csv` for the single late Kaggle submission |
 
-## Files
+Seeds: 42, 43, 44 (split seed 42). Environment used for the reported numbers: Python 3.11.4, NumPy 2.4.6, pandas 3.0.6, scikit-learn 1.9.1, Matplotlib 3.11.2 (`results/metrics/versions.json`).
 
-- `notebooks/01_data_exploration.ipynb`: exploration, split creation, validation baseline.
-- `src/baseline.py`: reusable parsing, checks, grouped split, and baseline code.
-- `data/raw/`: local downloaded data; ignored by Git.
-- `data/splits/`: fixed row-ID assignments and data fingerprint; ignored by Git. Share these files privately with teammates so every model uses exactly the same split.
-- `results/figures/`: saved charts.
-- `results/metrics/`: validation scores and package versions.
-- `reports/project_plan.md`: concise Task 8 experiment plan.
-- `reports/first_draft_report.md`: initial report with pending results clearly marked.
+## Layout
 
-Alternatively, run the starter from the terminal:
-
-```bash
-python -m src.baseline
-```
-
-## Baselines, calibration and data-efficiency (Avani's tasks)
-
-Run from the repo root after `data/raw/train.csv` and the team's shared `data/splits/` files are in place:
-
-```bash
-python tests/smoke_test.py                 # optional: checks the code runs (synthetic data only)
-python scripts/run_baselines.py            # prior, numeric LR / gradient boosting, TF-IDF LR (validation only)
-python scripts/run_calibration.py          # temperature scaling, ECE, reliability diagrams
-python scripts/run_data_efficiency.py      # E3: learning curves + label-noise audit
-```
-
-Code lives in `src/metrics.py`, `src/features.py`, `src/models.py`, `src/calibration.py`, `src/experiment.py`. Every model saves validation probabilities to `results/predictions/<model>__<variant>__seed<k>__validation.npz`; any later model (embeddings, DeBERTa, LoRA) that saves the same format is picked up by `run_calibration.py` automatically. None of these scripts score the local test partition.
+- `src/`: parsing and split (`baseline.py`), features, models, metrics, calibration, train-only selection.
+- `scripts/`: one script per experiment (table above). `tests/smoke_test.py`: synthetic end-to-end check.
+- `results/metrics`, `results/figures`, `results/error_analysis`: committed outputs behind every number in the report. `results/predictions/` (probabilities) is git-ignored and regenerated by the scripts.
+- `reports/`: `final_report.md` (final technical report), `results_table.md` (auto-generated), `avani_methods.md` / `avani_results.md` (detailed baselines, calibration, E1, E3 write-up), `project_plan.md`. `first_draft_report.md` and `lab04_project_report.md` are earlier snapshots, superseded by the final report.
+- `CONTRIBUTIONS.md`: team contribution statement.
 
 ## Frozen embedding experiment (Sumith)
 
@@ -64,7 +61,7 @@ create replacement assignments. Only train and validation text is encoded.
 ```bash
 python -m pip install -r requirements-embeddings.txt
 python -m unittest discover -s tests -p test_embeddings.py -v
-python scripts/run_embeddings.py
+python scripts/run_embeddings_original.py
 ```
 
 `--device mps` selects Apple GPU acceleration; `--device cpu` runs on CPU.
@@ -104,20 +101,12 @@ overwriting its predictions.
 
 ## Evaluation rules
 
-Label order: `0 = A wins`, `1 = B wins`, `2 = tie`. There is no single positive class in this multiclass task. Group by parsed prompt; never let a prompt cross partitions. Fit features, class priors, and models on training data only. Tune and calibrate using validation data (use a separate calibration subset or nested procedure for later calibration comparisons). Reserve the local test partition for final evaluation. Hidden Kaggle labels cannot support local metrics.
+Label order: `0 = A wins`, `1 = B wins`, `2 = tie`. Group by parsed prompt; a prompt never crosses partitions. Features, priors and models are fit on train only; hyperparameters are selected by prompt-grouped CV inside train; temperature scaling is fit on validation only (cross-fitted for reporting). The local test partition is scored once, at the end, by `run_local_test.py`. Hidden Kaggle labels are scored only by Kaggle (single late submission). Known limitation: 27 unordered response-pair groups (196 rows) cross partitions; this is audited and reported, not removed.
 
-Use seed 42 for the initial saved split; keep that split fixed for model comparisons. Later repeat training with several seeds and report variability. Never overwrite split files silently. Prompt grouping addresses repeated prompts; additional source or duplicate-response leakage must still be audited before final reporting.
+## External resources
 
-## Next milestones
+Data: Kaggle "LLM Classification Finetuning" (Chatbot Arena). Pretrained models: `sentence-transformers/all-MiniLM-L6-v2` (Reimers & Gurevych, 2019) and `microsoft/deberta-v3-small` (He et al., 2021) and `Qwen/Qwen2.5-1.5B` (Apache-2.0) with LoRA/QLoRA through `peft` and `bitsandbytes` (Hu et al., 2021; Dettmers et al., 2023), used through the Hugging Face libraries. Gradient boosting is scikit-learn `HistGradientBoostingClassifier` (not LightGBM).
 
-1. Review the completed data audit, including empty responses and cross-partition response pairs.
-2. Agree on the split policy and privately share the exact saved assignments.
-3. Preserve the measured class-prior validation baseline; rerun it if the split changes.
-4. Add numerical-feature and TF-IDF logistic-regression baselines using the same IDs.
-5. Study embeddings, fine-tuning, calibration, and bias according to the proposal and available compute.
+## Team
 
-## Team and source
-
-Varshain Gopichandar Sreedevi; Thanugundla Sumith Reddy; Avani Dipakbhai Gajjar.
-
-Scope and responsibilities follow the supplied Week 3 revised NLP-3 proposal. This repository does not establish instructor approval or completed experiments. The dataset is not redistributed.
+Varshain Gopichandar Sreedevi (40352125); Thanugundla Sumith Reddy (40350566); Avani Dipakbhai Gajjar (40345876). See `CONTRIBUTIONS.md`.

@@ -51,11 +51,26 @@ if __name__ == "__main__":
         common = ["--data", csv, "--splits", tmp / "splits", "--results", tmp / "results",
                   "--cache", tmp / "cache"]
         run("scripts/run_baselines.py", *common, "--seeds", 42, 43)
+        run("scripts/run_embeddings.py", *common[:6], "--cache", tmp / "cache",
+            "--synthetic-encoder", "--seeds", 42, 43)
+        for clf in ["mlp", "lgbm"]:
+            run("scripts/run_embeddings.py", *common[:6], "--cache", tmp / "cache",
+                "--synthetic-encoder", "--classifier", clf, "--seeds", 42)
         run("scripts/run_calibration.py", *common[:6])
         run("scripts/run_data_efficiency.py", *common, "--seeds", 42, 43,
             "--fractions", 0.25, 1.0, "--clean-fractions", 0.0, 0.1)
         run("scripts/run_bias_analysis.py", *common, "--swap-models", "numeric_lr")
         run("scripts/run_error_analysis.py", *common[:6], "--seeds", 42)
+        run("scripts/run_truncation_ablation.py", *common[:6], "--lengths", 300, 2000)
+        run("scripts/run_risk_coverage.py", "--results", tmp / "results")
+        run("scripts/run_cascade.py", "--results", tmp / "results", "--cheap", "numeric_hgb__swapaug",
+            "--strong", "embeddings__swapaug")
+        run("scripts/run_local_test.py", *common, "--model", "numeric_lr", "--variant", "swapaug",
+            "--temperature", 0.95)
+        r = subprocess.run([sys.executable, "scripts/run_local_test.py", *map(str, common),
+                            "--model", "numeric_lr", "--variant", "swapaug"],
+                           cwd=ROOT, capture_output=True, text=True)
+        assert r.returncode != 0 and "already" in (r.stdout + r.stderr), "test re-scoring not blocked"
         run("scripts/summarize_results.py", "--results", tmp / "results")
 
         # guards: the local test partition must never be scored, and every baseline must

@@ -1,0 +1,47 @@
+{
+  "model": "lora",
+  "variant": "lora",
+  "base_model": "Qwen/Qwen2.5-1.5B",
+  "qlora": false,
+  "partition": "validation",
+  "dataset_sha256": "0692154aaf20fc6649090c3f49b6b5dd1e693a765ecb5f0856ae0da5946f5be2",
+  "train_fraction": 0.25,
+  "train_rows": 8,
+  "max_len": 128,
+  "epochs": 1,
+  "lr": 0.0001,
+  "lora_rank": 16,
+  "effective_batch": 4,
+  "seed": 42,
+  "precision": "fp32",
+  "device": "cpu",
+  "gpu": null,
+  "dry_run": true,
+  "validation_metrics": {
+    "log_loss": 1.4017416904242752,
+    "accuracy": 0.25,
+    "macro_f1": 0.14814814814814814,
+    "per_class_f1": [
+      0.4444444444444444,
+      0.0,
+      0.0
+    ],
+    "ece_top_label": 0.3741729669196563,
+    "ece_classwise_mean": 0.36636141790919025,
+    "ece_classwise": [
+      0.34878764964110087,
+      0.3197680615521486,
+      0.4305285425343213
+    ],
+    "mean_confidence": 0.4781533248796922,
+    "predicted_class_share": [
+      0.75,
+      0.0,
+      0.25
+    ],
+    "log_loss_ci95": [
+      1.0134292477637306,
+      1.753153232407669
+    ]
+  }
+}
