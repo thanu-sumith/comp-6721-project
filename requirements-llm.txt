@@ -1,0 +1,15 @@
+# Extra packages for the LoRA / QLoRA experiments (scripts/run_lora.py).
+# Install on top of requirements.txt, on a machine with a CUDA GPU (Kaggle / Colab / local):
+#   python -m pip install -r requirements.txt -r requirements-llm.txt
+#
+# These must be a matching set. Tested together: torch 2.5.1 (CUDA 12.1), transformers 4.38.2,
+# peft 0.10.0, accelerate 0.30.1, bitsandbytes 0.50.2, Python 3.12, Windows 11, RTX 3050 4 GB.
+#   * peft 0.21 needs a much newer transformers (with 4.38 it fails with
+#     "cannot import name EncoderDecoderCache").
+#   * accelerate 1.x with transformers 4.38 fails for 4-bit models
+#     ("`.to` is not supported for 4-bit or 8-bit bitsandbytes models").
+torch>=2.1
+transformers>=4.38,<4.41
+peft>=0.10,<0.11
+accelerate>=0.27,<0.31
+bitsandbytes>=0.43   # only needed for --load-4bit (QLoRA)
