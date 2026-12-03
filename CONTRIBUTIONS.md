@@ -8,7 +8,7 @@
 |---|---|---|
 | Varshain Gopichandar Sreedevi | 40352125 | Setup, data parsing and EDA (class balance, lengths, position bias), prompt-grouped split and leakage audit (`src/baseline.py`, notebook, Lab 04 evidence script). Planned: LoRA/QLoRA and truncation work (status: see final report). |
 | Thanugundla Sumith Reddy | 40350566 | Frozen sentence-embedding experiment (MiniLM chunk-mean) and its tuned version (`reports/embedding_tuning.md`), DeBERTa fine-tuning. Shared baseline work in Weeks 5. |
-| Avani Dipakbhai Gajjar | 40345876 | Prior, numeric-feature and TF-IDF baselines, swap augmentation, train-only selection, log-loss/ECE/calibration code, temperature scaling, E1 bias analysis, E3 data efficiency and label-noise audit, error analysis, submission script (`src/metrics.py`, `features.py`, `models.py`, `calibration.py`, `selection.py`, `scripts/*`, `reports/avani_*.md`). |
+| Avani Dipakbhai Gajjar | 40345876 | Prior, numeric-feature (logistic regression, gradient boosting) and TF-IDF baselines; swap augmentation and swap averaging; train-only hyperparameter selection; log-loss, ECE and temperature-scaling calibration code and study; E1 bias and shortcut analysis (length, position, author style); E3 data-efficiency learning curves and label-noise audit (out-of-fold flagging, cleaning retrain, blind manual review); TF-IDF truncation ablation; error analysis for baselines, LoRA and tuned embeddings; report-generation scripts (`src/metrics.py`, `features.py`, `models.py`, `calibration.py`, `selection.py`, `scripts/run_*.py`, `scripts/fill_avani_report.py`, `scripts/make_noise_review_sheet.py`, `reports/avani_*.md`). |
 
 Contact person for administrative communication: _(fill in)_.
 Shared by all: final report, presentation, Kaggle late submission.

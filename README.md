@@ -179,6 +179,27 @@ python scripts/run_lora.py --max-len 512 1024 2048 --no-swap-aug   # truncation 
 
 Label order: `0 = A wins`, `1 = B wins`, `2 = tie`. Group by parsed prompt; a prompt never crosses partitions. Features, priors and models are fit on train only; hyperparameters are selected by prompt-grouped CV inside train; temperature scaling is fit on validation only (cross-fitted for reporting). The local test partition is scored once, at the end, by `run_local_test.py`. Hidden Kaggle labels are scored only by Kaggle (single late submission). Known limitation: 27 unordered response-pair groups (196 rows) cross partitions; this is audited and reported, not removed.
 
+## Avani's experiments (baselines, calibration, bias, data efficiency, error analysis)
+
+Prerequisites: `data/raw/train.csv` and `data/splits/` in place (see Setup above).
+Run from the repo root, in this order:
+
+```bash
+python scripts/run_baselines.py              # prior, numeric LR/HGB, TF-IDF LR (train-only C selection)
+python scripts/run_truncation_ablation.py    # TF-IDF at 500 / 1k / 2.5k / 5k / 10k characters
+python scripts/run_calibration.py            # temperature scaling, ECE, reliability diagrams
+python scripts/run_bias_analysis.py          # E1: length, position (A/B swap) and author-style analysis
+python scripts/run_data_efficiency.py        # E3: learning curves (10/25/50/100 %) and label-noise retraining
+python scripts/run_error_analysis.py --pattern "<prediction-file glob>"   # e.g. lora-*__validation.npz
+python scripts/noise_review_sheet.py         # blind manual review sheet (fill reviewer columns, save as CSV UTF-8)
+python scripts/avni_report.py                # builds reports/avani_results.md from the result files
+```
+
+- Outputs: `results/metrics/` (JSON/CSV), `results/figures/`, `results/error_analysis/`.
+- Report: `reports/avani_results.md` (generated from `reports/avani_results_template.md`) and `reports/avani_methods.md`.
+- `scripts/merge_error_summary.py` merges per-run `error_analysis_summary.json` files.
+- All numbers are on the validation partition; the local test partition is not used by these scripts.
+
 ## External resources
 
 Data: Kaggle "LLM Classification Finetuning" (Chatbot Arena). Pretrained models: `sentence-transformers/all-MiniLM-L6-v2` (Reimers & Gurevych, 2019) and `microsoft/deberta-v3-small` (He et al., 2021) and `Qwen/Qwen2.5-1.5B` (Apache-2.0) with LoRA/QLoRA through `peft` and `bitsandbytes` (Hu et al., 2021; Dettmers et al., 2023), used through the Hugging Face libraries. Gradient boosting is scikit-learn `HistGradientBoostingClassifier` (not LightGBM).
