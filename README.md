@@ -191,8 +191,8 @@ python scripts/run_calibration.py            # temperature scaling, ECE, reliabi
 python scripts/run_bias_analysis.py          # E1: length, position (A/B swap) and author-style analysis
 python scripts/run_data_efficiency.py        # E3: learning curves (10/25/50/100 %) and label-noise retraining
 python scripts/run_error_analysis.py --pattern "<prediction-file glob>"   # e.g. lora-*__validation.npz
-python scripts/noise_review_sheet.py         # blind manual review sheet (fill reviewer columns, save as CSV UTF-8)
-python scripts/avni_report.py                # builds reports/avani_results.md from the result files
+python scripts/make_noise_review_sheet.py    # blind manual review sheet (fill reviewer columns, save as CSV UTF-8)
+python scripts/fill_avani_report.py          # builds reports/avani_results.md from the result files
 ```
 
 - Outputs: `results/metrics/` (JSON/CSV), `results/figures/`, `results/error_analysis/`.
