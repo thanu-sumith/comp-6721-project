@@ -3,51 +3,19 @@
   "partition": "validation",
   "local_test_scored": false,
   "files": {
-    "tfidf_lr__plain__seed42__validation": {
-      "log_loss": 1.0548343443151478,
-      "accuracy": 0.4417188587334725,
-      "macro_f1": 0.43697027031429814,
+    "embeddings__minilm_chunkmean_tuned__seed42__validation": {
+      "log_loss": 1.0757418834606693,
+      "accuracy": 0.4371955462769659,
+      "macro_f1": 0.4348758603719847,
       "illegal_perm": "none",
-      "accuracy_true_A": 0.5068527286319462,
-      "accuracy_true_B": 0.4632409056219791,
-      "accuracy_true_tie": 0.3443130630630631,
-      "tie_recall": 0.3443130630630631,
-      "high_confidence_errors": 6418,
+      "accuracy_true_A": 0.4769499127834538,
+      "accuracy_true_B": 0.45077588399898244,
+      "accuracy_true_tie": 0.37725225225225223,
+      "tie_recall": 0.37725225225225223,
+      "high_confidence_errors": 6470,
       "worst_slices": [
-        "B_has_code",
         "A_has_code",
-        "B_has_header"
-      ]
-    },
-    "numeric_lr__plain__seed42__validation": {
-      "log_loss": 1.035181296646984,
-      "accuracy": 0.47425191370911624,
-      "macro_f1": 0.45801543533368877,
-      "illegal_perm": "none",
-      "accuracy_true_A": 0.5875903314228756,
-      "accuracy_true_B": 0.5459170694479776,
-      "accuracy_true_tie": 0.2668918918918919,
-      "tie_recall": 0.2668918918918919,
-      "high_confidence_errors": 6044,
-      "worst_slices": [
         "B_has_code",
-        "B_very_long",
-        "abs_log_length_ratio>0.5"
-      ]
-    },
-    "numeric_hgb__plain__seed42__validation": {
-      "log_loss": 1.0192003664654674,
-      "accuracy": 0.48181976339596383,
-      "macro_f1": 0.4718296084974223,
-      "illegal_perm": "none",
-      "accuracy_true_A": 0.5629205083478694,
-      "accuracy_true_B": 0.5441363520732638,
-      "accuracy_true_tie": 0.3212274774774775,
-      "tie_recall": 0.3212274774774775,
-      "high_confidence_errors": 5957,
-      "worst_slices": [
-        "B_has_code",
-        "A_has_code",
         "A_has_header"
       ]
     }

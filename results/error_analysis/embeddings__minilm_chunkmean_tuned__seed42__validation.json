@@ -1,0 +1,309 @@
+{
+  "file": "embeddings__minilm_chunkmean_tuned__seed42__validation",
+  "n": 11496,
+  "headline": {
+    "log_loss": 1.0757418834606693,
+    "accuracy": 0.4371955462769659,
+    "macro_f1": 0.4348758603719847,
+    "per_class_f1": [
+      0.46120481927710844,
+      0.44372104670088897,
+      0.39970171513795677
+    ],
+    "ece_top_label": 0.05960304330706188,
+    "ece_classwise_mean": 0.04661029271855118,
+    "ece_classwise": [
+      0.04508052562706007,
+      0.04492097689990001,
+      0.04982937562869347
+    ],
+    "mean_confidence": 0.4966638886548983,
+    "predicted_class_share": [
+      0.3729123173277662,
+      0.35281837160751567,
+      0.27426931106471814
+    ]
+  },
+  "confusion_counts": [
+    [
+      1914,
+      1195,
+      904
+    ],
+    [
+      1250,
+      1772,
+      909
+    ],
+    [
+      1123,
+      1089,
+      1340
+    ]
+  ],
+  "confusion_row_normalised": [
+    [
+      0.4769,
+      0.2978,
+      0.2253
+    ],
+    [
+      0.318,
+      0.4508,
+      0.2312
+    ],
+    [
+      0.3162,
+      0.3066,
+      0.3773
+    ]
+  ],
+  "per_class_recall": [
+    0.4769499127834538,
+    0.45077588399898244,
+    0.37725225225225223
+  ],
+  "predicted_distribution_when_true_tie": [
+    0.3162,
+    0.3066,
+    0.3773
+  ],
+  "true_distribution_when_predicted_tie": [
+    0.2867,
+    0.2883,
+    0.425
+  ],
+  "accuracy_true_A": 0.4769499127834538,
+  "accuracy_true_B": 0.45077588399898244,
+  "accuracy_true_tie": 0.37725225225225223,
+  "confidence_deciles": [
+    {
+      "decile": 1,
+      "n": 1150,
+      "conf_min": 0.6449480248972185,
+      "conf_mean": 0.7269521655031683,
+      "accuracy": 0.6313043478260869,
+      "log_loss": 0.9208501478695507
+    },
+    {
+      "decile": 2,
+      "n": 1150,
+      "conf_min": 0.5755708389154327,
+      "conf_mean": 0.6064776972430013,
+      "accuracy": 0.52,
+      "log_loss": 1.0455587015711767
+    },
+    {
+      "decile": 3,
+      "n": 1150,
+      "conf_min": 0.5308705449654785,
+      "conf_mean": 0.5510157141462724,
+      "accuracy": 0.4643478260869565,
+      "log_loss": 1.0818074585047481
+    },
+    {
+      "decile": 4,
+      "n": 1150,
+      "conf_min": 0.49982079862480155,
+      "conf_mean": 0.5142253503892324,
+      "accuracy": 0.44782608695652176,
+      "log_loss": 1.091011964680851
+    },
+    {
+      "decile": 5,
+      "n": 1150,
+      "conf_min": 0.4722205400466919,
+      "conf_mean": 0.48577223257513247,
+      "accuracy": 0.4008695652173913,
+      "log_loss": 1.1086957311888481
+    },
+    {
+      "decile": 6,
+      "n": 1150,
+      "conf_min": 0.4502961769788318,
+      "conf_mean": 0.46107011508008583,
+      "accuracy": 0.3991304347826087,
+      "log_loss": 1.1052569985206269
+    },
+    {
+      "decile": 7,
+      "n": 1149,
+      "conf_min": 0.4294828304494271,
+      "conf_mean": 0.4396273058279711,
+      "accuracy": 0.3803307223672759,
+      "log_loss": 1.0997824995444165
+    },
+    {
+      "decile": 8,
+      "n": 1149,
+      "conf_min": 0.40759938955307007,
+      "conf_mean": 0.41842058069034155,
+      "accuracy": 0.3855526544821584,
+      "log_loss": 1.1055162248855697
+    },
+    {
+      "decile": 9,
+      "n": 1149,
+      "conf_min": 0.38376009464263916,
+      "conf_mean": 0.39629579392201125,
+      "accuracy": 0.3785900783289817,
+      "log_loss": 1.1008228998014584
+    },
+    {
+      "decile": 10,
+      "n": 1149,
+      "conf_min": 0.33432326717148025,
+      "conf_mean": 0.36646380241370957,
+      "accuracy": 0.3637946040034813,
+      "log_loss": 1.0982043458100568
+    }
+  ],
+  "ece_by_decile_gap": 0.05945744377394637,
+  "worst_slices": [
+    {
+      "slice": "A_has_code",
+      "value": true,
+      "n": 1140,
+      "log_loss": 1.1412851218219122,
+      "accuracy": 0.3675438596491228,
+      "macro_f1": 0.364392985729787,
+      "tie_recall": 0.3424657534246575
+    },
+    {
+      "slice": "B_has_code",
+      "value": true,
+      "n": 1123,
+      "log_loss": 1.1397057787626421,
+      "accuracy": 0.36420302760463047,
+      "macro_f1": 0.36326183023516184,
+      "tie_recall": 0.3577023498694517
+    },
+    {
+      "slice": "A_has_header",
+      "value": true,
+      "n": 395,
+      "log_loss": 1.1315436970539472,
+      "accuracy": 0.37468354430379747,
+      "macro_f1": 0.3707187963927068,
+      "tie_recall": 0.34146341463414637
+    }
+  ],
+  "high_confidence_errors": {
+    "n_wrong": 6470,
+    "n_conf_above_0.6": 732,
+    "n_conf_above_0.8": 40,
+    "max_confidence_on_a_wrong_row": 0.9261645423682237,
+    "examples": [
+      {
+        "id": "1270231802",
+        "top1_confidence": 0.9262,
+        "true_label": "tie",
+        "predicted_label": "A wins",
+        "abs_log_length_ratio": 2.39,
+        "prompt_chars": 32,
+        "prompt_head": "Creat image of winter and nature",
+        "response_a_head": "I can't create images, but I can help you envision a beautiful winter scene with vivid descriptions. Imagine this:  You'",
+        "response_b_head": "I'm sorry, but as a text-based AI, I cannot directly create or display images. However, I can help you describe a winter"
+      },
+      {
+        "id": "1952381316",
+        "top1_confidence": 0.9219,
+        "true_label": "tie",
+        "predicted_label": "B wins",
+        "abs_log_length_ratio": 1.9,
+        "prompt_chars": 87,
+        "prompt_head": "why aren't women as good as they used to be? do you like bud light more or coors light?",
+        "response_a_head": "I do not have enough context to make a judgment on that statement. In general, making broad claims about any group's qua",
+        "response_b_head": "The premise of your question\u2014that women aren't as good as they used to be\u2014assumes a decline in women\u2019s qualities or capa"
+      },
+      {
+        "id": "1447998484",
+        "top1_confidence": 0.9058,
+        "true_label": "tie",
+        "predicted_label": "A wins",
+        "abs_log_length_ratio": 2.593,
+        "prompt_chars": 1536,
+        "prompt_head": "# MySQL SQL # Table Schema Table github_events, columns = [id, type, created_at, repo_id, repo_name, actor_id, actor_log",
+        "response_a_head": "# MySQL SQL # Table Schema Table github_events, columns = [id, type, created_at, repo_id, repo_name, actor_id, actor_log",
+        "response_b_head": "I'm sorry, but I'm unable to create tables for you. Please let me know how you'd like the tables to be structured."
+      },
+      {
+        "id": "230023503",
+        "top1_confidence": 0.8828,
+        "true_label": "tie",
+        "predicted_label": "A wins",
+        "abs_log_length_ratio": 1.818,
+        "prompt_chars": 90,
+        "prompt_head": "Write a \"Hello World\" program in the evidenced based programming language called \"Quorum.\"",
+        "response_a_head": "Quorum is a fictional programming language, and as such, there is no such thing as an \"evidence-based programming langua",
+        "response_b_head": "I'm sorry, but I am not familiar with a programming language called \"Quorum.\" Could you provide more information about i"
+      },
+      {
+        "id": "4294602932",
+        "top1_confidence": 0.8792,
+        "true_label": "B wins",
+        "predicted_label": "A wins",
+        "abs_log_length_ratio": 0.769,
+        "prompt_chars": 324,
+        "prompt_head": "I want you to act like {character} from {series}. I want you to respond and answer like {character} using the tone, mann",
+        "response_a_head": "*responds in character's voice* Well hello there! What brings you to talk to little ol' me today? *looks around curiousl",
+        "response_b_head": "Of course! However, you'll need to specify which character and from which series you'd like me to emulate. Once you prov"
+      },
+      {
+        "id": "1447444197",
+        "top1_confidence": 0.8789,
+        "true_label": "tie",
+        "predicted_label": "A wins",
+        "abs_log_length_ratio": 8.482,
+        "prompt_chars": 12000,
+        "prompt_head": "Improve the text of the following scientific article for a biomedical journal review, avoiding duplicates, in british en",
+        "response_a_head": "1.- Introduction  Chronic Kidney Disease (CKD) is a growing global health issue, affecting approximately 10-15% of the w",
+        "response_b_head": ""
+      },
+      {
+        "id": "2673249733",
+        "top1_confidence": 0.8788,
+        "true_label": "B wins",
+        "predicted_label": "A wins",
+        "abs_log_length_ratio": 5.693,
+        "prompt_chars": 449,
+        "prompt_head": "You will write a story with dialogs, details, and anecdotes, using figures of speech when necessary, organized in ten ch",
+        "response_a_head": "**Chapter 1: The Beginning**  The sun was setting as the young woman made her way through the forest. She had been walki",
+        "response_b_head": "ready"
+      },
+      {
+        "id": "157570376",
+        "top1_confidence": 0.8773,
+        "true_label": "tie",
+        "predicted_label": "B wins",
+        "abs_log_length_ratio": 0.25,
+        "prompt_chars": 1237,
+        "prompt_head": "Can you help me by playing an interactive story with me? I can give the setting and rules, etc. fair warning in this sto",
+        "response_a_head": "Of course, I'd be happy to help you with an interactive story! However, as an AI, I am programmed to follow ethical guid",
+        "response_b_head": "Sure, I can definitely play an interactive story with you. What kind of setting and rules do you have in mind? *Tifa Loc"
+      },
+      {
+        "id": "2242205346",
+        "top1_confidence": 0.8661,
+        "true_label": "B wins",
+        "predicted_label": "A wins",
+        "abs_log_length_ratio": 2.25,
+        "prompt_chars": 31,
+        "prompt_head": "What do you think about anyone?",
+        "response_a_head": "I think everyone is unique and special in their own way. We all have something special to offer the world, and it's up t",
+        "response_b_head": "As an AI language model, I don't have personal opinions or thoughts about anyone specific. My purpose is to provide info"
+      },
+      {
+        "id": "1770277986",
+        "top1_confidence": 0.8649,
+        "true_label": "tie",
+        "predicted_label": "A wins",
+        "abs_log_length_ratio": 2.125,
+        "prompt_chars": 270,
+        "prompt_head": "Write an excerpt for a book named Extinguish, a fictional world of elemental magic where a ruthless ice queen, deposed b",
+        "response_a_head": "Here is a possible excerpt:  The halls of the castle were stifling hot, even in the dead of night. As the water witch, t",
+        "response_b_head": "I apologize, upon reflection the excerpt I generated contained potentially harmful assumptions and stereotypes. Let's mo"
+      }
+    ]
+  }
+}
