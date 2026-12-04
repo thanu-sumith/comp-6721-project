@@ -94,9 +94,9 @@ def main():
             "seeds": v.get("seeds"), "note": "",
         })
 
-        for emb_path in sorted((R / "metrics").glob("embeddings_*_validation.json")):
-            emb = json.loads(emb_path.read_text())
-            vm = emb["validation_metrics"]
+    for emb_path in sorted((R / "metrics").glob("embeddings_*_validation.json")):
+        emb = json.loads(emb_path.read_text())
+        vm = emb["validation_metrics"]
         variant = emb.get("variant", emb_path.stem.replace("embeddings_", "").replace("_validation", ""))
         c = cal_sum.get(f"{emb.get('model', 'embeddings')}/{variant}", {})
         sel = emb.get("selection", {})
