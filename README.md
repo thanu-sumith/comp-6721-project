@@ -218,7 +218,7 @@ python scripts/run_lora.py --max-len 512 1024 2048 --no-swap-aug   # truncation 
 
 ## Evaluation rules
 
-Label order: `0 = A wins`, `1 = B wins`, `2 = tie`. Group by parsed prompt; a prompt never crosses partitions. Features, priors and models are fit on train only; hyperparameters are selected by prompt-grouped CV inside train; temperature scaling is fit on validation only (cross-fitted for reporting). The local test partition is scored once, at the end, by `run_local_test.py`. Hidden Kaggle labels are scored only by Kaggle (single late submission). Known limitation: 27 unordered response-pair groups (196 rows) cross partitions; this is audited and reported, not removed.
+Label order: `0 = A wins`, `1 = B wins`, `2 = tie`. Group by parsed prompt; a prompt never crosses partitions. Features, priors and models are fit on train only; hyperparameters are selected by prompt-grouped CV inside train; temperature scaling is fit on validation only (cross-fitted for reporting). The local test partition is scored once, at the end, by `run_local_test.py`. Hidden Kaggle labels are scored only by Kaggle (single late submission). Known limitation: 39 prompt/response pairs repeat, 6 with conflicting labels; no identical example crosses a partition because splits are prompt-grouped. 27 groups share response text across partitions (boilerplate replies under different prompts), touching 196 rows (94 train, 53 validation, 49 test); the held-out score is reported with and without the 49 test-side rows.
 
 ## Avani's experiments (baselines, calibration, bias, data efficiency, error analysis)
 
