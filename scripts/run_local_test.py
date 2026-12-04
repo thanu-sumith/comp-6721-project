@@ -15,9 +15,13 @@ Usage
   python scripts/run_local_test.py --npz results/predictions/deberta__swapaug__seed42__test.npz --name deberta
   python scripts/run_local_test.py --npz deberta_test.npz stacked_test.npz --weights 0.5 0.5 \
       --temperature 0.9452 --name final_blend
+Every run also reports the same metrics with the test rows removed whose unordered response
+pair (A, B) also occurs in the training or validation partition (the cross-split duplicates
+found by scripts/lab04_report_evidence.py), so their effect is visible in the same one shot.
 Output: results/metrics/local_test_<name>.json
 """
 import argparse
+import json
 import sys
 from pathlib import Path
 
@@ -99,6 +103,11 @@ def main():
                                 DEFAULT_GRIDS[kind], seed=42, swap_aug=swap, tag=name)
         p = PreferenceModel(kind, args.seed, C, swap).fit(f_tr, y[tr]).predict_proba(f_te)
 
+    pairs = np.array([json.dumps(sorted(pair), ensure_ascii=False)
+                      for pair in zip(df.response_a_text, df.response_b_text)])
+    seen = set(pairs[~te])  # pairs present in training or validation
+    dup = np.array([pair in seen for pair in pairs[te]])
+
     prior = class_prior_probs(y[tr], int(te.sum()))
     res = {"name": name, "partition": "local_test", "dataset_sha256": fingerprint,
            "n_rows": int(te.sum()), "selection": selection,
@@ -108,6 +117,11 @@ def main():
         pc = apply_temperature(p, args.temperature)
         res["temperature_from_validation"] = args.temperature
         res["calibrated"] = {**summarize(y_te, pc), "log_loss_ci95": bootstrap_log_loss_ci(y_te, pc, groups_te)}
+    keep = ~dup
+    res["excluding_cross_split_duplicates"] = {
+        "rows_removed": int(dup.sum()), "n_rows": int(keep.sum()),
+        "raw": summarize(y_te[keep], p[keep]),
+        **({"calibrated": summarize(y_te[keep], apply_temperature(p[keep], args.temperature))} if args.temperature else {})}
     write_json(out_path, res)
     print(f"{name}: local-test log loss {res['raw']['log_loss']:.5f} "
           f"(prior {res['class_prior_reference']['log_loss']:.5f}), accuracy {res['raw']['accuracy']:.4f}")

@@ -33,3 +33,12 @@ fails within minutes.
 To use the CLI instead: set up a Kaggle API token, replace `YOUR_KAGGLE_USERNAME` in
 `kernel-metadata.json`, then upload the dataset and run
 `kaggle kernels push -p kaggle`.
+
+## Local-test predictions for the final model
+
+`kaggle/test_predictions/deberta_test_predictions_kaggle.ipynb` writes the latest DeBERTa's probabilities for
+the local test rows (about 7 minutes on a T4; inputs: the bundle, the training notebook's output and the
+competition data). Download `test_predictions/deberta__siamese_len512__seed43__test.npz` into
+`results/deberta_pairwise/predictions/`. It computes no score: the final blend is scored once, locally, with
+`scripts/run_local_test.py --name final_blend`. (A first version also tried to score on Kaggle; that step
+failed before writing any result, so the test was scored only once, locally.)

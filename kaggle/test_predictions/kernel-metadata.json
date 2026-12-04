@@ -1,0 +1,19 @@
+{
+ "id": "sumitreddy333/comp6721-deberta-test-predictions",
+ "title": "comp6721-deberta-test-predictions",
+ "code_file": "deberta_test_predictions_kaggle.ipynb",
+ "language": "python",
+ "kernel_type": "notebook",
+ "is_private": true,
+ "enable_gpu": true,
+ "enable_internet": false,
+ "dataset_sources": [
+  "sumitreddy333/comp6721-deberta-bundle"
+ ],
+ "kernel_sources": [
+  "sumitreddy333/file-fintuning-deberta"
+ ],
+ "competition_sources": [
+  "llm-classification-finetuning"
+ ]
+}

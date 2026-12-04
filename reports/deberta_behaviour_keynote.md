@@ -1,7 +1,7 @@
 # DeBERTa: how we tested it and how it behaves (presentation keynote)
 
-All numbers are on the team's fixed **validation partition (11,496 rows)**. The local test
-partition has not been scored. Accuracy has a 33.3% chance level with three classes; the class
+All numbers are on the team's fixed **validation partition (11,496 rows)**, except the final
+held-out test result in section 1. Accuracy has a 33.3% chance level with three classes; the class
 prior scores 34.9%. Lower log loss is better.
 
 ---
@@ -17,6 +17,8 @@ Two DeBERTa models, both fine-tuned from the same pretrained DeBERTa-v3-xsmall:
 | Stacked feature ensemble (team) | — | 1.0009 | 1.0009 | 49.7% | 0.487 |
 | **Final: latest DeBERTa + stacked, fixed 0.5/0.5 (cross-fitted temperature)** | — | — | **0.9878** | **51.1%** | 0.502 |
 
+- **Held-out local test (scored once):** the final blend scored **0.9958 log loss, 50.14% accuracy** on
+  11,494 unseen rows (validation 0.9878, 51.1%). Removing the 49 cross-split duplicates gives 0.9975.
 - **First → latest:** log loss −0.077 (95% CI [−0.086, −0.068]), accuracy +11 points.
 - **The first model's tests drove the redesign:** it predicted "A wins" 72% of the time and never
   "B wins", and swapping A and B changed 73% of its top predictions.
@@ -148,11 +150,12 @@ These slices overlap, so they are tendencies rather than proven causes.
 > (filler halves an answer's win probability), recognises ties (100% on identical answers) and has
 > no position bias (exact by design). Its main limitation is weak use of the question: removing the
 > prompt costs only about 1 point. A repeat run and a text-only run give the same picture.
-> Blending it with the feature ensemble gives the best validation score (0.988).
+> Blending it with the feature ensemble gives the best validation score (0.988) and, scored once on
+> the held-out test, 0.996 log loss and 50.1% accuracy.
 
 ## 7. Limitations to state
 
-- Validation only. The local test score is pending, one shot, after the team picks the final model.
+- The behaviour tests use validation only; the local test was used once, for the final model's score.
 - One repeat run and one text-only run; more runs would narrow the uncertainty.
 - The latest model (Kaggle) and the repeat run (Mac) differ in precision and microbatch layout.
 - The filler sentence in the padding test is one specific text; other padding could behave differently.

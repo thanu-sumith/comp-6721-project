@@ -1,0 +1,41 @@
+validation re-prediction: max |p - saved| = 0.00e+00
+W1204 15:35:56.801000 15601 .venv/lib/python3.11/site-packages/torch/distributed/elastic/multiprocessing/redirects.py:35] NOTE: Redirects are currently not supported in MacOs.
+Loading weights:   0%|          | 0/103 [00:00<?, ?it/s]Loading weights: 100%|██████████| 103/103 [00:00<00:00, 4478.82it/s]
+[transformers] Token indices sequence length is longer than the specified maximum sequence length for this model (935 > 256). Running this sequence through the model will result in indexing errors
+encoder check on 300 validation texts: minimum cosine 1.000000
+Embedding cache: 0 hits; 33,049 unique texts to encode
+Encoded 128/33,049 new texts
+Encoded 1,152/33,049 new texts
+Encoded 2,176/33,049 new texts
+Encoded 3,200/33,049 new texts
+Encoded 4,224/33,049 new texts
+Encoded 5,248/33,049 new texts
+Encoded 6,272/33,049 new texts
+Encoded 7,296/33,049 new texts
+Encoded 8,320/33,049 new texts
+Encoded 9,344/33,049 new texts
+Encoded 10,368/33,049 new texts
+Encoded 11,392/33,049 new texts
+Encoded 12,416/33,049 new texts
+Encoded 13,440/33,049 new texts
+Encoded 14,464/33,049 new texts
+Encoded 15,488/33,049 new texts
+Encoded 16,512/33,049 new texts
+Encoded 17,536/33,049 new texts
+Encoded 18,560/33,049 new texts
+Encoded 19,584/33,049 new texts
+Encoded 20,608/33,049 new texts
+Encoded 21,632/33,049 new texts
+Encoded 22,656/33,049 new texts
+Encoded 23,680/33,049 new texts
+Encoded 24,704/33,049 new texts
+Encoded 25,728/33,049 new texts
+Encoded 26,752/33,049 new texts
+Encoded 27,776/33,049 new texts
+Encoded 28,800/33,049 new texts
+Encoded 29,824/33,049 new texts
+Encoded 30,848/33,049 new texts
+Encoded 31,872/33,049 new texts
+Encoded 32,896/33,049 new texts
+Encoded 33,049/33,049 new texts
+saved /Users/t.sumithreddy/Documents/ChatGPT/comp fall/comp-6721-project/results/pairwise_comparison/predictions/pairwise__stacked__seed42__test.npz

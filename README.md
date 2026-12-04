@@ -162,6 +162,7 @@ symmetric in A and B, so it cannot prefer an answer because of its position.
 | First DeBERTa | 1.0777 | 1.0765 | 39.34% |
 | **Latest DeBERTa (order-symmetric)** | **1.0010** | **0.9983** | **50.32%** |
 | **Final model:** latest DeBERTa + stacked feature ensemble, fixed 0.5/0.5 | — | 0.9878 | 51.12% |
+| **Final model on the held-out local test (scored once)** | — | **0.9958** | **50.14%** |
 
 Tests on the first model (position bias, swap audit) led to the latest design. The latest model was
 checked with a repeat run (seed 42, Mac: 1.0049) and a text-only run (1.0066); their results are in

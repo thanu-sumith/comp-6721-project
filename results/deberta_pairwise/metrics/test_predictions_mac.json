@@ -1,0 +1,13 @@
+{
+  "partition": "local_test",
+  "rows": 11494,
+  "device": "mps",
+  "precision": "float32",
+  "validation_check": {
+    "rows": 256,
+    "max_abs_prob_diff": 0.00040887559691149544,
+    "top_label_agreement": 1.0
+  },
+  "metrics_computed": false,
+  "seconds": 2427
+}

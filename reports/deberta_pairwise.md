@@ -6,7 +6,7 @@ The DeBERTa part of the project has two models:
 2. **Latest model:** the same pretrained DeBERTa-v3-xsmall, fine-tuned again with an order-symmetric
    (shared-encoder) design that the first model's tests showed was needed.
 
-All numbers are on the fixed 11,496-row validation partition. The local test partition has not been scored.
+Numbers are on the fixed 11,496-row validation partition unless marked otherwise. The final model was scored once on the 11,494-row local test partition (section "Held-out local test").
 
 ## Results
 
@@ -139,6 +139,18 @@ the other four folds and scored on the held-out fold.
 0.945 fitted on validation. It is scored once on the local test with
 `scripts/run_local_test.py --npz <deberta_test.npz> <stacked_test.npz> --weights 0.5 0.5 --temperature 0.9452 --name final_blend`.
 
+## Held-out local test (scored once)
+
+| Final model | Rows | Log loss [95% CI] | Accuracy | Macro F1 | Tie F1 |
+|---|---:|---:|---:|---:|---:|
+| **Latest DeBERTa + stacked, fixed 0.5/0.5, T = 0.9452** | 11,494 | **0.9958** [0.9867, 1.0045] | **50.14%** | **0.493** | 0.403 |
+| Same, without the 49 cross-split duplicate pairs | 11,445 | 0.9975 | 50.05% | 0.491 | — |
+| Class prior | 11,494 | 1.0972 | 34.91% | 0.173 | 0 |
+
+- Validation (cross-fitted) was 0.9878 and 51.12%, so the test is 0.008 log loss worse and one accuracy point lower: a small, expected gap.
+- Test probabilities came from the saved models without refitting. `scripts/predict_test_deberta.py` and `scripts/predict_test_stacked.py` first reproduce their saved validation predictions. DeBERTa's test predictions were made on a Kaggle T4 (`kaggle/test_predictions/`) and on the Mac; the two agree to within 1e-6, and the Kaggle file, which finished first, was used.
+- Output: `results/metrics/local_test_final_blend.json`.
+
 ## Reproduce
 
 ```bash
@@ -147,6 +159,10 @@ python scripts/train_pairwise_deberta.py --device cuda --fp16 --batch-size 4 --a
 python scripts/crossfit_blend.py
 python scripts/analyze_pairwise_deberta.py
 python scripts/behaviour_tests.py --run results/deberta_pairwise --tag deberta_pairwise --rows 11496 --device cuda
+python scripts/predict_test_deberta.py --device mps        # test probabilities only, no score
+python scripts/predict_test_stacked.py                     # test probabilities only, no score
+python scripts/run_local_test.py --npz results/deberta_pairwise/predictions/deberta__siamese_len512__seed43__test.npz \
+    results/pairwise_comparison/predictions/pairwise__stacked__seed42__test.npz --weights 0.5 0.5 --temperature 0.9452 --name final_blend   # ONCE
 ```
 
 The Kaggle notebooks are in `kaggle/` (see `kaggle/README.md`). On an M1 Pro the same training takes
@@ -160,5 +176,4 @@ Outputs: `results/deberta_pairwise/metrics/{validation, crossfit_blend, behaviou
 - The model uses the prompt only weakly (removing it costs about 1 accuracy point). The
   96-token prompt cap and the small encoder are likely causes.
 - Long prompts and answers are still truncated.
-- The local test partition has not been scored. The DeBERTa model needs an inference
-  pass over that partition before the one-shot test.
+- The local test was scored once, for the final blend only. DeBERTa alone was not scored on test.

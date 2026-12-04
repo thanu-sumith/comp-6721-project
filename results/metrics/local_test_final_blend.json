@@ -1,0 +1,145 @@
+{
+  "name": "final_blend",
+  "partition": "local_test",
+  "dataset_sha256": "0692154aaf20fc6649090c3f49b6b5dd1e693a765ecb5f0856ae0da5946f5be2",
+  "n_rows": 11494,
+  "selection": {
+    "protocol": "fixed-weight blend of external predictions",
+    "files": [
+      "results/deberta_pairwise/predictions/deberta__siamese_len512__seed43__test.npz",
+      "results/pairwise_comparison/predictions/pairwise__stacked__seed42__test.npz"
+    ],
+    "weights": [
+      0.5,
+      0.5
+    ]
+  },
+  "raw": {
+    "log_loss": 0.9957191264585057,
+    "accuracy": 0.5013920306246737,
+    "macro_f1": 0.4927860990735209,
+    "per_class_f1": [
+      0.537761493913249,
+      0.5371702637889688,
+      0.4034265395183449
+    ],
+    "ece_top_label": 0.008567950445684602,
+    "ece_classwise_mean": 0.010650300552594845,
+    "ece_classwise": [
+      0.011297299128109305,
+      0.011419312945219594,
+      0.009234289584455631
+    ],
+    "mean_confidence": 0.5001516244751231,
+    "predicted_class_share": [
+      0.38707151557334263,
+      0.38367844092570036,
+      0.229250043500957
+    ],
+    "log_loss_ci95": [
+      0.9869484708456571,
+      1.0039569038389005
+    ]
+  },
+  "class_prior_reference": {
+    "log_loss": 1.097229517153742,
+    "accuracy": 0.349051679136941,
+    "macro_f1": 0.17249236854550928,
+    "per_class_f1": [
+      0.5174771056365278,
+      0.0,
+      0.0
+    ],
+    "ece_top_label": 3.638303141223487e-05,
+    "ece_classwise_mean": 2.425535427480474e-05,
+    "ece_classwise": [
+      3.638303141223487e-05,
+      2.0575509929121605e-05,
+      1.580752148305775e-05
+    ],
+    "mean_confidence": 0.34908806216835325,
+    "predicted_class_share": [
+      1.0,
+      0.0,
+      0.0
+    ]
+  },
+  "temperature_from_validation": 0.9452,
+  "calibrated": {
+    "log_loss": 0.9958177086303396,
+    "accuracy": 0.5013920306246737,
+    "macro_f1": 0.4927860990735209,
+    "per_class_f1": [
+      0.537761493913249,
+      0.5371702637889688,
+      0.4034265395183449
+    ],
+    "ece_top_label": 0.009780432936908745,
+    "ece_classwise_mean": 0.010624349795830141,
+    "ece_classwise": [
+      0.010501716734791135,
+      0.011874720434984892,
+      0.009496612217714395
+    ],
+    "mean_confidence": 0.5088624308535321,
+    "predicted_class_share": [
+      0.38707151557334263,
+      0.38367844092570036,
+      0.229250043500957
+    ],
+    "log_loss_ci95": [
+      0.9866737038183966,
+      1.0044698317337097
+    ]
+  },
+  "excluding_cross_split_duplicates": {
+    "rows_removed": 49,
+    "n_rows": 11445,
+    "raw": {
+      "log_loss": 0.9973514510135754,
+      "accuracy": 0.5004805591961555,
+      "macro_f1": 0.49128657939848425,
+      "per_class_f1": [
+        0.5378151260504201,
+        0.537352870526063,
+        0.39869174161896975
+      ],
+      "ece_top_label": 0.008355712584727277,
+      "ece_classwise_mean": 0.010535345624520376,
+      "ece_classwise": [
+        0.011450418990828794,
+        0.011467707083165387,
+        0.008687910799566944
+      ],
+      "mean_confidence": 0.49909396406414824,
+      "predicted_class_share": [
+        0.38829183049366534,
+        0.38462210572302313,
+        0.22708606378331148
+      ]
+    },
+    "calibrated": {
+      "log_loss": 0.9974585295385697,
+      "accuracy": 0.5004805591961555,
+      "macro_f1": 0.49128657939848425,
+      "per_class_f1": [
+        0.5378151260504201,
+        0.537352870526063,
+        0.39869174161896975
+      ],
+      "ece_top_label": 0.009445627519775552,
+      "ece_classwise_mean": 0.010502761789983306,
+      "ece_classwise": [
+        0.010514441420934346,
+        0.012085654170150315,
+        0.008908189778865256
+      ],
+      "mean_confidence": 0.507781155643434,
+      "predicted_class_share": [
+        0.38829183049366534,
+        0.38462210572302313,
+        0.22708606378331148
+      ]
+    }
+  }
+}

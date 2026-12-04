@@ -6,7 +6,7 @@
 
 ## Abstract
 
-Given a prompt and two chatbot responses, we predict the probabilities of three human judgments: A wins, B wins, or tie. We compared class priors, numerical and TF-IDF baselines, frozen MiniLM embeddings, full DeBERTa fine-tuning, and Qwen LoRA. All reported headline results use the same 11,496 validation examples from a fixed prompt-grouped split of 57,477 labeled comparisons. Swap-augmented numerical gradient boosting gave the best validation result, with **1.01584 raw log loss, 48.48% accuracy, and 0.4750 macro F1**. The strongest Qwen LoRA configuration (1,024 tokens, three seeds) reached 1.0421 ± 0.0049 raw log loss. Our first DeBERTa model strongly favored the first displayed answer. Guided by those tests, we fine-tuned an order-symmetric DeBERTa that reads the prompt with each answer through a shared encoder. It removed the bias exactly and became the best single model: **1.0010 raw log loss and 50.32% accuracy**, against 1.0777 and 39.34% for the first DeBERTa. A cross-fitted blend with the stacked feature ensemble with fixed equal weights reached **0.9878 log loss and 51.12% accuracy**. Controlled input-change tests show that it reads meaning rather than word counts, is not fooled by padding, and recognises ties, but uses the prompt only weakly. Final local-test performance and a Kaggle leaderboard score remain pending.
+Given a prompt and two chatbot responses, we predict the probabilities of three human judgments: A wins, B wins, or tie. We compared class priors, numerical and TF-IDF baselines, frozen MiniLM embeddings, full DeBERTa fine-tuning, and Qwen LoRA. All reported headline results use the same 11,496 validation examples from a fixed prompt-grouped split of 57,477 labeled comparisons. Swap-augmented numerical gradient boosting gave the best validation result, with **1.01584 raw log loss, 48.48% accuracy, and 0.4750 macro F1**. The strongest Qwen LoRA configuration (1,024 tokens, three seeds) reached 1.0421 ± 0.0049 raw log loss. Our first DeBERTa model strongly favored the first displayed answer. Guided by those tests, we fine-tuned an order-symmetric DeBERTa that reads the prompt with each answer through a shared encoder. It removed the bias exactly and became the best single model: **1.0010 raw log loss and 50.32% accuracy**, against 1.0777 and 39.34% for the first DeBERTa. A cross-fitted blend with the stacked feature ensemble with fixed equal weights reached **0.9878 log loss and 51.12% accuracy**. Controlled input-change tests show that it reads meaning rather than word counts, is not fooled by padding, and recognises ties, but uses the prompt only weakly. On the held-out local test (11,494 rows, scored once), the final blend reached **0.9958 log loss and 50.14% accuracy**, close to its validation score. A Kaggle leaderboard score remains pending.
 
 ## 1. Problem and research questions
 
@@ -106,6 +106,22 @@ All rows use the original shared validation set. Where three seeds were run, the
 
 Swap-augmented numerical boosting reduced validation log loss by 0.08138, or 7.42%, relative to the class prior. Its raw log-loss standard deviation across three seeds was 0.00018. MiniLM tuning improved raw log loss by 0.03050 and accuracy by 0.65 percentage points compared with fixed C. The calibrated MiniLM improvement was smaller. The best Qwen variant (1,024 tokens, three-seed mean) trailed numerical boosting by 0.02622 raw log-loss points. The order-symmetric DeBERTa improved on the first DeBERTa run by 0.0747 raw log loss and 10.8 accuracy points, and on swap-augmented numerical boosting by 0.0129. In a paired prompt-group bootstrap for seed 42, the difference against boosting was −0.0108, 95% CI [−0.019, −0.002]. Removing the hand-crafted features changed log loss by only +0.0017, 95% CI [−0.005, +0.007]. The comparisons cover the configurations and compute budgets evaluated in this project.
 
+### Final model on the held-out local test
+
+The final model was fixed before the test was opened: the latest DeBERTa and the stacked feature ensemble averaged with equal weights (0.5/0.5, a prior rather than tuned), followed by a temperature of 0.9452 fitted on validation. Both members produced test probabilities from their saved weights without refitting (`scripts/predict_test_deberta.py`, `scripts/predict_test_stacked.py`). Each first re-predicted validation rows and matched its saved validation predictions. The DeBERTa test predictions from a Kaggle T4 and from the Mac agreed to within 1e-6. The blend was then scored **once** with `scripts/run_local_test.py`, which refuses to score the same model twice.
+
+| Final model, local test | Rows | Log loss ↓ [95% CI] | Accuracy ↑ | Macro F1 ↑ | F1 A / B / tie |
+|---|---:|---:|---:|---:|---|
+| **DeBERTa + stacked, 0.5/0.5, T = 0.9452** | 11,494 | **0.9958** [0.9867, 1.0045] | **50.14%** | **0.4928** | 0.538 / 0.537 / 0.403 |
+| Same, without cross-split duplicate pairs | 11,445 | 0.9975 | 50.05% | 0.4913 | — |
+| Class prior (reference) | 11,494 | 1.0972 | 34.91% | 0.1725 | — |
+| *Validation, for comparison (cross-fitted)* | 11,496 | 0.9878 | 51.12% | 0.5018 | — |
+
+- **Generalisation:** the test log loss is 0.008 higher than the validation estimate and accuracy is one point lower. That small gap is expected, because the design of the latest DeBERTa was informed by validation diagnostics.
+- **Duplicates do not inflate the score:** 49 test rows have an answer pair that also occurs in training or validation. Removing them changes log loss by +0.0017 and accuracy by −0.1 points.
+- **Calibration holds:** top-label calibration error is 0.010. The validation temperature changed test log loss by only 0.0001.
+- **Ties remain the hardest class** on test too (F1 0.403 against 0.54 for A and B). Ties were predicted for 22.9% of rows against 30.9% of labels.
+
 ## 5. Calibration and answer-order bias
 
 Temperature scaling adjusts the confidence of nonuniform probability distributions. It preserves the highest-ranked class, so it leaves accuracy and macro F1 unchanged within each reported configuration. Top-label ECE fell from 0.0596 to 0.0096 for tuned MiniLM, from 0.0137 to 0.0079 for original-order DeBERTa, and from 0.0154 to 0.0091 for swap-augmented numerical boosting. Log loss and ECE measure different properties. For example, plain numerical LR slightly improved ECE while its calibrated log loss rose slightly.
@@ -149,17 +165,34 @@ The longer-answer rule reached 43.42% accuracy, and logistic regression on answe
 
 On the ordinary data, when the model picks a winner it picks the longer answer 70% of the time, against 61% for human raters. It is weakest on answers containing code (45.2% accuracy), answers of similar length (46.4%) and multi-turn conversations (47.3%). When its top probability exceeds 0.7 it is correct 76% of the time. See the [behaviour keynote](deberta_behaviour_keynote.md).
 
+**Why ties are hard to predict.** Ties are 30.9% of the labels, yet every model predicts them less often than that, and every model that predicts all three classes gets its lowest F1 on ties:
+
+| Model (validation) | F1 A / B / tie | Tie recall | Share predicted as tie | Mean P(tie) on true ties / on other rows |
+|---|---|---:|---:|---|
+| First DeBERTa | 0.506 / 0.000 / 0.417 | 39.7% | 27.8% | 0.362 / 0.305 |
+| Latest DeBERTa | 0.541 / 0.543 / 0.397 | 34.4% | 22.7% | 0.372 / 0.296 |
+| Stacked ensemble | 0.538 / 0.533 / 0.391 | 33.6% | 22.1% | 0.352 / 0.287 |
+| Qwen LoRA, swap, 1,024 tokens (seed 42) | 0.512 / 0.516 / 0.346 | 27.2% | 17.8% | 0.315 / 0.281 |
+| MiniLM + LR, tuned | 0.461 / 0.444 / 0.400 | 37.7% | 27.4% | 0.347 / 0.291 |
+
+The first DeBERTa's higher tie F1 comes with never predicting B, so it is not a better tie detector. We see four reasons:
+
+- **A tie is the absence of a signal.** A win can be supported by evidence in one answer (more complete, no refusal, better formatting). A tie needs evidence that *no* such difference matters, which is harder to learn. Every model gives true ties only about 0.03–0.08 more tie probability than other rows.
+- **Ties are subjective and noisy.** In the duplicate audit, 6 of 39 repeated prompt-and-answer-pair groups carry conflicting labels. Two raters can see the same pair as "tie" and as "A wins". No model can predict that disagreement from the text.
+- **Log loss rewards hedging.** With three close classes, a tie probability near its base rate is the safe choice. The models rarely make tie the top class, which lowers tie recall without much log-loss cost.
+- **The latest DeBERTa does recognise clear ties.** When answer B is replaced by a copy of answer A, it predicts a tie on 100% of rows. The difficulty is ties between *different* answers of similar quality, where human judgement is closest to a coin flip.
+
 ![Validation learning curves for numerical boosting and TF-IDF](../results/figures/learning_curves.png)
 
 See [Avani’s evaluation report](avani_results.md) and the [error-analysis summary](../results/metrics/error_analysis_summary.json).
 
 ## 7. Limitations and conclusion
 
-- **Data overlap and validation use.** Exact response-pair overlap remains in v1. The team inspected validation predictions and fitted calibration within validation folds. These results are development evidence. Independent test results remain pending.
+- **Data overlap and validation use.** Exact response-pair overlap remains in v1. The team inspected validation predictions and fitted calibration within validation folds. Validation results are development evidence; the held-out local test was scored once, for the final model only, and the 49 test rows with cross-split duplicate pairs barely change it.
 - **Different input and training budgets.** Numerical models use full-text features. MiniLM pools chunks. TF-IDF and the fine-tuned transformers use different truncation policies. Qwen used a training subset while DeBERTa used the full training partition. These differences help explain why the table evaluates complete configurations rather than the isolated effect of architecture.
 - **Limited repeatability across seeds.** The classical baseline and main LoRA configuration each used three seeds. The latest DeBERTa has one repeat run and one text-only run; the first DeBERTa run used one; every LoRA configuration uses three. A DeBERTa length ablation and a full QLoRA evaluation remain open.
 
-On the shared validation set, the order-symmetric DeBERTa is the strongest single model, and its blend with the stacked feature ensemble is the strongest configuration overall. Among the classical baselines, swap-augmented numerical boosting is strongest. Tuning and calibration improved MiniLM. Longer context and the combined swap procedure helped Qwen LoRA in the measured settings. For DeBERTa, reading the prompt with each answer through a shared encoder removed position bias and raised accuracy from 39.34% to 50.32%; its main remaining limitation is weak use of the prompt. The project’s local test and Kaggle leaderboard evaluation are the remaining steps for a final performance claim.
+On the shared validation set, the order-symmetric DeBERTa is the strongest single model, and its blend with the stacked feature ensemble is the strongest configuration overall. Among the classical baselines, swap-augmented numerical boosting is strongest. Tuning and calibration improved MiniLM. Longer context and the combined swap procedure helped Qwen LoRA in the measured settings. For DeBERTa, reading the prompt with each answer through a shared encoder removed position bias and raised accuracy from 39.34% to 50.32%; its main remaining limitation is weak use of the prompt. On the held-out local test, scored once, the final blend reached 0.9958 log loss and 50.14% accuracy against 1.0972 and 34.91% for the class prior. A Kaggle leaderboard score is the remaining optional step.
 
 ## 8. Team contributions and reproduction
 
