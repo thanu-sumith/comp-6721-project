@@ -1,0 +1,356 @@
+{
+  "validation_rows": 11496,
+  "folds": 5,
+  "grouping": "prompt_group",
+  "weight_grid_step": 0.05,
+  "local_test_scored": false,
+  "candidates": {
+    "deberta_pairwise": {
+      "members": [
+        "deberta_pairwise"
+      ],
+      "crossfit": {
+        "log_loss": 0.9982793466514542,
+        "accuracy": 0.5032185107863605,
+        "macro_f1": 0.49373988868234414,
+        "per_class_f1": [
+          0.541234684260132,
+          0.5431003476801343,
+          0.39688463410676617
+        ],
+        "ece_top_label": 0.0084453307027002
+      },
+      "per_fold": [
+        {
+          "weights": {
+            "deberta_pairwise": 1.0
+          },
+          "temperature": 1.178
+        },
+        {
+          "weights": {
+            "deberta_pairwise": 1.0
+          },
+          "temperature": 1.2092
+        },
+        {
+          "weights": {
+            "deberta_pairwise": 1.0
+          },
+          "temperature": 1.1932
+        },
+        {
+          "weights": {
+            "deberta_pairwise": 1.0
+          },
+          "temperature": 1.1915
+        },
+        {
+          "weights": {
+            "deberta_pairwise": 1.0
+          },
+          "temperature": 1.1768
+        }
+      ],
+      "final_weights_all_validation": {
+        "weights": {
+          "deberta_pairwise": 1.0
+        },
+        "temperature": 1.1896
+      },
+      "vs_deberta_pairwise": {
+        "mean_log_loss_difference": 0.0,
+        "ci95": [
+          0.0,
+          0.0
+        ]
+      }
+    },
+    "stacked": {
+      "members": [
+        "stacked"
+      ],
+      "crossfit": {
+        "log_loss": 1.000948860567459,
+        "accuracy": 0.4971294363256785,
+        "macro_f1": 0.48728099873398584,
+        "per_class_f1": [
+          0.5379261531202076,
+          0.5329689913270762,
+          0.39094785175467367
+        ],
+        "ece_top_label": 0.008858889974820846
+      },
+      "per_fold": [
+        {
+          "weights": {
+            "stacked": 1.0
+          },
+          "temperature": 0.956
+        },
+        {
+          "weights": {
+            "stacked": 1.0
+          },
+          "temperature": 0.9797
+        },
+        {
+          "weights": {
+            "stacked": 1.0
+          },
+          "temperature": 0.9927
+        },
+        {
+          "weights": {
+            "stacked": 1.0
+          },
+          "temperature": 0.9856
+        },
+        {
+          "weights": {
+            "stacked": 1.0
+          },
+          "temperature": 0.9665
+        }
+      ],
+      "final_weights_all_validation": {
+        "weights": {
+          "stacked": 1.0
+        },
+        "temperature": 0.976
+      },
+      "vs_deberta_pairwise": {
+        "mean_log_loss_difference": 0.002669513916004705,
+        "ci95": [
+          -0.003628269796920685,
+          0.008643346280271101
+        ]
+      }
+    },
+    "deberta_pairwise+stacked": {
+      "members": [
+        "deberta_pairwise",
+        "stacked"
+      ],
+      "crossfit": {
+        "log_loss": 0.9879061211374353,
+        "accuracy": 0.5120041753653445,
+        "macro_f1": 0.5025465215732747,
+        "per_class_f1": [
+          0.5525070955534531,
+          0.5477069684335915,
+          0.40742550073277967
+        ],
+        "ece_top_label": 0.012142198209140156
+      },
+      "per_fold": [
+        {
+          "weights": {
+            "deberta_pairwise": 0.55,
+            "stacked": 0.45
+          },
+          "temperature": 0.9411
+        },
+        {
+          "weights": {
+            "deberta_pairwise": 0.5,
+            "stacked": 0.5
+          },
+          "temperature": 0.9531
+        },
+        {
+          "weights": {
+            "deberta_pairwise": 0.55,
+            "stacked": 0.45
+          },
+          "temperature": 0.973
+        },
+        {
+          "weights": {
+            "deberta_pairwise": 0.55,
+            "stacked": 0.45
+          },
+          "temperature": 0.9582
+        },
+        {
+          "weights": {
+            "deberta_pairwise": 0.55,
+            "stacked": 0.45
+          },
+          "temperature": 0.9456
+        }
+      ],
+      "final_weights_all_validation": {
+        "weights": {
+          "deberta_pairwise": 0.55,
+          "stacked": 0.45
+        },
+        "temperature": 0.9565
+      },
+      "vs_deberta_pairwise": {
+        "mean_log_loss_difference": -0.01037322551401902,
+        "ci95": [
+          -0.015007651581650064,
+          -0.006705968858321801
+        ]
+      }
+    },
+    "deberta_pairwise+stacked+lora": {
+      "members": [
+        "deberta_pairwise",
+        "stacked",
+        "lora_swapaug512"
+      ],
+      "crossfit": {
+        "log_loss": 0.9879061211374353,
+        "accuracy": 0.5120041753653445,
+        "macro_f1": 0.5025465215732747,
+        "per_class_f1": [
+          0.5525070955534531,
+          0.5477069684335915,
+          0.40742550073277967
+        ],
+        "ece_top_label": 0.012142198209140156
+      },
+      "per_fold": [
+        {
+          "weights": {
+            "deberta_pairwise": 0.55,
+            "stacked": 0.45,
+            "lora_swapaug512": 0.0
+          },
+          "temperature": 0.9411
+        },
+        {
+          "weights": {
+            "deberta_pairwise": 0.5,
+            "stacked": 0.5,
+            "lora_swapaug512": 0.0
+          },
+          "temperature": 0.9531
+        },
+        {
+          "weights": {
+            "deberta_pairwise": 0.55,
+            "stacked": 0.45,
+            "lora_swapaug512": 0.0
+          },
+          "temperature": 0.973
+        },
+        {
+          "weights": {
+            "deberta_pairwise": 0.55,
+            "stacked": 0.45,
+            "lora_swapaug512": 0.0
+          },
+          "temperature": 0.9582
+        },
+        {
+          "weights": {
+            "deberta_pairwise": 0.55,
+            "stacked": 0.45,
+            "lora_swapaug512": 0.0
+          },
+          "temperature": 0.9456
+        }
+      ],
+      "final_weights_all_validation": {
+        "weights": {
+          "deberta_pairwise": 0.55,
+          "stacked": 0.45,
+          "lora_swapaug512": 0.0
+        },
+        "temperature": 0.9565
+      },
+      "vs_deberta_pairwise": {
+        "mean_log_loss_difference": -0.01037322551401902,
+        "ci95": [
+          -0.015007651581650064,
+          -0.006705968858321801
+        ]
+      }
+    },
+    "final_blend_fixed_0.5": {
+      "members": [
+        "deberta_pairwise",
+        "stacked"
+      ],
+      "crossfit": {
+        "log_loss": 0.9878240898020363,
+        "accuracy": 0.5112212943632568,
+        "macro_f1": 0.50183711524017,
+        "per_class_f1": [
+          0.5513487931850449,
+          0.5464714982744258,
+          0.4076910542610396
+        ],
+        "ece_top_label": 0.012183354647051422
+      },
+      "per_fold": [
+        {
+          "weights": {
+            "deberta_pairwise": 0.5,
+            "stacked": 0.5
+          },
+          "temperature": 0.9295
+        },
+        {
+          "weights": {
+            "deberta_pairwise": 0.5,
+            "stacked": 0.5
+          },
+          "temperature": 0.9531
+        },
+        {
+          "weights": {
+            "deberta_pairwise": 0.5,
+            "stacked": 0.5
+          },
+          "temperature": 0.9617
+        },
+        {
+          "weights": {
+            "deberta_pairwise": 0.5,
+            "stacked": 0.5
+          },
+          "temperature": 0.9473
+        },
+        {
+          "weights": {
+            "deberta_pairwise": 0.5,
+            "stacked": 0.5
+          },
+          "temperature": 0.9346
+        }
+      ],
+      "final_weights_all_validation": {
+        "weights": {
+          "deberta_pairwise": 0.5,
+          "stacked": 0.5
+        },
+        "temperature": 0.9452
+      },
+      "vs_deberta_pairwise": {
+        "mean_log_loss_difference": -0.010455256849418127,
+        "ci95": [
+          -0.015243695258520321,
+          -0.006639737106609918
+        ]
+      }
+    }
+  },
+  "lowest_crossfit_log_loss": "final_blend_fixed_0.5",
+  "final_model": {
+    "candidate": "final_blend_fixed_0.5",
+    "weights_fixed_a_priori": [
+      0.5,
+      0.5
+    ],
+    "temperature_for_test": 0.9452
+  },
+  "first_deberta_run_raw": {
+    "log_loss": 1.0776480983778574,
+    "accuracy": 0.3933542101600557,
+    "macro_f1": 0.3077221925748983
+  }
+}

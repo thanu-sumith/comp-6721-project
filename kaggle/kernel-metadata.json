@@ -1,0 +1,16 @@
+{
+ "id": "sumitreddy333/comp6721-pairwise-deberta",
+ "title": "comp6721-pairwise-deberta",
+ "code_file": "pairwise_deberta_kaggle.ipynb",
+ "language": "python",
+ "kernel_type": "notebook",
+ "is_private": true,
+ "enable_gpu": true,
+ "enable_internet": false,
+ "dataset_sources": [
+  "sumitreddy333/comp6721-deberta-bundle"
+ ],
+ "competition_sources": [
+  "llm-classification-finetuning"
+ ]
+}

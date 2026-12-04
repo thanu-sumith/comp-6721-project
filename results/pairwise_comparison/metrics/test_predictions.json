@@ -1,0 +1,11 @@
+{
+  "partition": "local_test",
+  "rows": 11494,
+  "models": "ensemble.joblib (no refitting)",
+  "validation_reprediction_max_abs_diff": 0.0,
+  "encoder_check_min_cosine": 0.9999997615814209,
+  "encoder_device": "cpu",
+  "test_embedding_cache": "documents_08ca467d868cc1675536dc37b76136f8cc46374276736009492bcf8dab370317.sqlite3",
+  "metrics_computed": false,
+  "seconds": 411
+}

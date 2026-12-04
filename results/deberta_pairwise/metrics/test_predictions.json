@@ -1,0 +1,13 @@
+{
+  "partition": "local_test",
+  "rows": 11494,
+  "device": "cuda",
+  "precision": "float32",
+  "validation_check": {
+    "rows": 256,
+    "max_abs_prob_diff": 0.0004089770199930398,
+    "top_label_agreement": 1.0
+  },
+  "metrics_computed": false,
+  "seconds": 391
+}

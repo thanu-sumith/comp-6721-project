@@ -1,0 +1,260 @@
+Tokenized 10,000/45,983 rows
+Tokenized 20,000/45,983 rows
+Tokenized 30,000/45,983 rows
+Tokenized 40,000/45,983 rows
+Loading weights:   0%|          | 0/198 [00:00<?, ?it/s]Loading weights: 100%|██████████| 198/198 [00:00<00:00, 15850.82it/s]
+[transformers] [1mDebertaV2Model LOAD REPORT[0m from: microsoft/deberta-v3-xsmall
+Key                                        | Status     |  | 
+-------------------------------------------+------------+--+-
+mask_predictions.dense.weight              | UNEXPECTED |  | 
+mask_predictions.classifier.bias           | UNEXPECTED |  | 
+lm_predictions.lm_head.LayerNorm.weight    | UNEXPECTED |  | 
+lm_predictions.lm_head.dense.weight        | UNEXPECTED |  | 
+mask_predictions.dense.bias                | UNEXPECTED |  | 
+deberta.embeddings.word_embeddings._weight | UNEXPECTED |  | 
+mask_predictions.classifier.weight         | UNEXPECTED |  | 
+lm_predictions.lm_head.bias                | UNEXPECTED |  | 
+mask_predictions.LayerNorm.bias            | UNEXPECTED |  | 
+lm_predictions.lm_head.dense.bias          | UNEXPECTED |  | 
+mask_predictions.LayerNorm.weight          | UNEXPECTED |  | 
+lm_predictions.lm_head.LayerNorm.bias      | UNEXPECTED |  | 
+
+Notes:
+- UNEXPECTED:	can be ignored when loading from different task/architecture; not ok if you expect identical arch.
+TRAINING siamese microsoft/deberta-v3-xsmall on cuda; train=34,487 val=11,496; 4,312 updates; effective batch 16 pairs; 512 tokens/side
+/kaggle/working/project/scripts/train_pairwise_deberta.py:205: UserWarning: Detected call of `lr_scheduler.step()` before `optimizer.step()`. In PyTorch 1.1.0 and later, you should call them in the opposite order: `optimizer.step()` before `lr_scheduler.step()`.  Failure to do this will result in PyTorch skipping the first value of the learning rate schedule. See more details at https://pytorch.org/docs/stable/optim.html#how-to-adjust-learning-rate
+  scaler.step(optimizer); scaler.update(); scheduler.step(); optimizer.zero_grad(set_to_none=True)
+epoch 1/2 update 1/4312 loss(avg200) 1.4610 1.70s/upd, ~122 min left
+epoch 1/2 update 25/4312 loss(avg200) 1.1915 0.66s/upd, ~47 min left
+epoch 1/2 update 50/4312 loss(avg200) 1.1709 0.64s/upd, ~45 min left
+epoch 1/2 update 75/4312 loss(avg200) 1.1342 0.62s/upd, ~44 min left
+epoch 1/2 update 100/4312 loss(avg200) 1.1133 0.62s/upd, ~44 min left
+epoch 1/2 update 125/4312 loss(avg200) 1.1012 0.62s/upd, ~43 min left
+epoch 1/2 update 150/4312 loss(avg200) 1.1031 0.62s/upd, ~43 min left
+epoch 1/2 update 175/4312 loss(avg200) 1.0974 0.62s/upd, ~43 min left
+epoch 1/2 update 200/4312 loss(avg200) 1.1001 0.62s/upd, ~43 min left
+epoch 1/2 update 225/4312 loss(avg200) 1.1221 0.63s/upd, ~43 min left
+epoch 1/2 update 250/4312 loss(avg200) 1.0912 0.63s/upd, ~43 min left
+epoch 1/2 update 275/4312 loss(avg200) 1.0751 0.63s/upd, ~43 min left
+epoch 1/2 update 300/4312 loss(avg200) 1.0980 0.63s/upd, ~42 min left
+epoch 1/2 update 325/4312 loss(avg200) 1.0954 0.63s/upd, ~42 min left
+epoch 1/2 update 350/4312 loss(avg200) 1.0763 0.63s/upd, ~42 min left
+epoch 1/2 update 375/4312 loss(avg200) 1.0536 0.63s/upd, ~42 min left
+epoch 1/2 update 400/4312 loss(avg200) 1.0332 0.63s/upd, ~41 min left
+epoch 1/2 update 425/4312 loss(avg200) 1.0318 0.63s/upd, ~41 min left
+epoch 1/2 update 450/4312 loss(avg200) 1.0392 0.63s/upd, ~41 min left
+epoch 1/2 update 475/4312 loss(avg200) 1.0518 0.63s/upd, ~40 min left
+epoch 1/2 update 500/4312 loss(avg200) 1.0699 0.63s/upd, ~40 min left
+epoch 1/2 update 525/4312 loss(avg200) 1.0608 0.63s/upd, ~40 min left
+epoch 1/2 update 550/4312 loss(avg200) 1.0369 0.63s/upd, ~39 min left
+epoch 1/2 update 575/4312 loss(avg200) 1.0483 0.63s/upd, ~39 min left
+epoch 1/2 update 600/4312 loss(avg200) 1.0700 0.63s/upd, ~39 min left
+epoch 1/2 update 625/4312 loss(avg200) 1.0698 0.63s/upd, ~39 min left
+epoch 1/2 update 650/4312 loss(avg200) 1.0466 0.63s/upd, ~39 min left
+epoch 1/2 update 675/4312 loss(avg200) 1.0220 0.63s/upd, ~38 min left
+epoch 1/2 update 700/4312 loss(avg200) 1.0265 0.63s/upd, ~38 min left
+epoch 1/2 update 725/4312 loss(avg200) 1.0407 0.63s/upd, ~38 min left
+epoch 1/2 update 750/4312 loss(avg200) 1.0486 0.63s/upd, ~37 min left
+epoch 1/2 update 775/4312 loss(avg200) 1.0463 0.63s/upd, ~37 min left
+epoch 1/2 update 800/4312 loss(avg200) 1.0433 0.63s/upd, ~37 min left
+epoch 1/2 update 825/4312 loss(avg200) 1.0445 0.63s/upd, ~37 min left
+epoch 1/2 update 850/4312 loss(avg200) 1.0478 0.63s/upd, ~36 min left
+epoch 1/2 update 875/4312 loss(avg200) 1.0372 0.63s/upd, ~36 min left
+epoch 1/2 update 900/4312 loss(avg200) 1.0309 0.63s/upd, ~36 min left
+epoch 1/2 update 925/4312 loss(avg200) 1.0221 0.63s/upd, ~35 min left
+epoch 1/2 update 950/4312 loss(avg200) 1.0225 0.63s/upd, ~35 min left
+epoch 1/2 update 975/4312 loss(avg200) 1.0333 0.63s/upd, ~35 min left
+epoch 1/2 update 1000/4312 loss(avg200) 1.0440 0.63s/upd, ~35 min left
+epoch 1/2 update 1025/4312 loss(avg200) 1.0417 0.63s/upd, ~34 min left
+epoch 1/2 update 1050/4312 loss(avg200) 1.0341 0.63s/upd, ~34 min left
+epoch 1/2 update 1075/4312 loss(avg200) 1.0472 0.63s/upd, ~34 min left
+epoch 1/2 update 1100/4312 loss(avg200) 1.0479 0.63s/upd, ~34 min left
+epoch 1/2 update 1125/4312 loss(avg200) 1.0501 0.63s/upd, ~33 min left
+epoch 1/2 update 1150/4312 loss(avg200) 1.0413 0.63s/upd, ~33 min left
+epoch 1/2 update 1175/4312 loss(avg200) 1.0313 0.63s/upd, ~33 min left
+epoch 1/2 update 1200/4312 loss(avg200) 1.0150 0.63s/upd, ~32 min left
+epoch 1/2 update 1225/4312 loss(avg200) 0.9998 0.63s/upd, ~32 min left
+epoch 1/2 update 1250/4312 loss(avg200) 1.0070 0.63s/upd, ~32 min left
+epoch 1/2 update 1275/4312 loss(avg200) 1.0406 0.63s/upd, ~32 min left
+epoch 1/2 update 1300/4312 loss(avg200) 1.0470 0.63s/upd, ~31 min left
+epoch 1/2 update 1325/4312 loss(avg200) 1.0238 0.63s/upd, ~31 min left
+epoch 1/2 update 1350/4312 loss(avg200) 1.0245 0.63s/upd, ~31 min left
+epoch 1/2 update 1375/4312 loss(avg200) 1.0301 0.63s/upd, ~31 min left
+epoch 1/2 update 1400/4312 loss(avg200) 1.0262 0.63s/upd, ~30 min left
+epoch 1/2 update 1425/4312 loss(avg200) 1.0255 0.63s/upd, ~30 min left
+epoch 1/2 update 1450/4312 loss(avg200) 1.0183 0.63s/upd, ~30 min left
+epoch 1/2 update 1475/4312 loss(avg200) 1.0157 0.63s/upd, ~30 min left
+epoch 1/2 update 1500/4312 loss(avg200) 1.0262 0.63s/upd, ~29 min left
+epoch 1/2 update 1525/4312 loss(avg200) 1.0369 0.63s/upd, ~29 min left
+epoch 1/2 update 1550/4312 loss(avg200) 1.0475 0.63s/upd, ~29 min left
+epoch 1/2 update 1575/4312 loss(avg200) 1.0303 0.63s/upd, ~29 min left
+epoch 1/2 update 1600/4312 loss(avg200) 1.0391 0.63s/upd, ~28 min left
+epoch 1/2 update 1625/4312 loss(avg200) 1.0352 0.63s/upd, ~28 min left
+epoch 1/2 update 1650/4312 loss(avg200) 1.0263 0.63s/upd, ~28 min left
+epoch 1/2 update 1675/4312 loss(avg200) 1.0370 0.63s/upd, ~28 min left
+epoch 1/2 update 1700/4312 loss(avg200) 1.0320 0.63s/upd, ~27 min left
+epoch 1/2 update 1725/4312 loss(avg200) 1.0269 0.63s/upd, ~27 min left
+epoch 1/2 update 1750/4312 loss(avg200) 1.0259 0.63s/upd, ~27 min left
+epoch 1/2 update 1775/4312 loss(avg200) 1.0199 0.63s/upd, ~26 min left
+epoch 1/2 update 1800/4312 loss(avg200) 1.0214 0.63s/upd, ~26 min left
+epoch 1/2 update 1825/4312 loss(avg200) 1.0477 0.63s/upd, ~26 min left
+epoch 1/2 update 1850/4312 loss(avg200) 1.0350 0.63s/upd, ~26 min left
+epoch 1/2 update 1875/4312 loss(avg200) 1.0095 0.63s/upd, ~26 min left
+epoch 1/2 update 1900/4312 loss(avg200) 1.0254 0.63s/upd, ~25 min left
+epoch 1/2 update 1925/4312 loss(avg200) 1.0318 0.64s/upd, ~25 min left
+epoch 1/2 update 1950/4312 loss(avg200) 1.0325 0.64s/upd, ~25 min left
+epoch 1/2 update 1975/4312 loss(avg200) 1.0291 0.64s/upd, ~25 min left
+epoch 1/2 update 2000/4312 loss(avg200) 1.0370 0.64s/upd, ~25 min left
+epoch 1/2 update 2025/4312 loss(avg200) 1.0472 0.64s/upd, ~24 min left
+epoch 1/2 update 2050/4312 loss(avg200) 1.0276 0.64s/upd, ~24 min left
+epoch 1/2 update 2075/4312 loss(avg200) 1.0399 0.64s/upd, ~24 min left
+epoch 1/2 update 2100/4312 loss(avg200) 1.0618 0.65s/upd, ~24 min left
+epoch 1/2 update 2125/4312 loss(avg200) 1.0458 0.65s/upd, ~24 min left
+epoch 1/2 update 2150/4312 loss(avg200) 1.0325 0.65s/upd, ~23 min left
+epoch 2/2 update 2175/4312 loss(avg200) 1.0241 0.65s/upd, ~23 min left
+epoch 2/2 update 2200/4312 loss(avg200) 1.0260 0.65s/upd, ~23 min left
+epoch 2/2 update 2225/4312 loss(avg200) 1.0199 0.65s/upd, ~23 min left
+epoch 2/2 update 2250/4312 loss(avg200) 0.9985 0.65s/upd, ~22 min left
+epoch 2/2 update 2275/4312 loss(avg200) 1.0065 0.65s/upd, ~22 min left
+epoch 2/2 update 2300/4312 loss(avg200) 0.9963 0.65s/upd, ~22 min left
+epoch 2/2 update 2325/4312 loss(avg200) 0.9943 0.65s/upd, ~21 min left
+epoch 2/2 update 2350/4312 loss(avg200) 1.0015 0.65s/upd, ~21 min left
+epoch 2/2 update 2375/4312 loss(avg200) 0.9777 0.65s/upd, ~21 min left
+epoch 2/2 update 2400/4312 loss(avg200) 0.9989 0.65s/upd, ~21 min left
+epoch 2/2 update 2425/4312 loss(avg200) 1.0135 0.65s/upd, ~20 min left
+epoch 2/2 update 2450/4312 loss(avg200) 0.9982 0.65s/upd, ~20 min left
+epoch 2/2 update 2475/4312 loss(avg200) 1.0030 0.65s/upd, ~20 min left
+epoch 2/2 update 2500/4312 loss(avg200) 0.9966 0.65s/upd, ~20 min left
+epoch 2/2 update 2525/4312 loss(avg200) 0.9841 0.65s/upd, ~19 min left
+epoch 2/2 update 2550/4312 loss(avg200) 0.9895 0.65s/upd, ~19 min left
+epoch 2/2 update 2575/4312 loss(avg200) 1.0018 0.65s/upd, ~19 min left
+epoch 2/2 update 2600/4312 loss(avg200) 1.0063 0.64s/upd, ~18 min left
+epoch 2/2 update 2625/4312 loss(avg200) 1.0153 0.65s/upd, ~18 min left
+epoch 2/2 update 2650/4312 loss(avg200) 1.0022 0.65s/upd, ~18 min left
+epoch 2/2 update 2675/4312 loss(avg200) 0.9772 0.65s/upd, ~18 min left
+epoch 2/2 update 2700/4312 loss(avg200) 0.9764 0.64s/upd, ~17 min left
+epoch 2/2 update 2725/4312 loss(avg200) 0.9989 0.64s/upd, ~17 min left
+epoch 2/2 update 2750/4312 loss(avg200) 0.9929 0.64s/upd, ~17 min left
+epoch 2/2 update 2775/4312 loss(avg200) 0.9733 0.64s/upd, ~16 min left
+epoch 2/2 update 2800/4312 loss(avg200) 0.9984 0.64s/upd, ~16 min left
+epoch 2/2 update 2825/4312 loss(avg200) 1.0193 0.64s/upd, ~16 min left
+epoch 2/2 update 2850/4312 loss(avg200) 0.9991 0.64s/upd, ~16 min left
+epoch 2/2 update 2875/4312 loss(avg200) 0.9819 0.64s/upd, ~15 min left
+epoch 2/2 update 2900/4312 loss(avg200) 0.9723 0.64s/upd, ~15 min left
+epoch 2/2 update 2925/4312 loss(avg200) 0.9627 0.64s/upd, ~15 min left
+epoch 2/2 update 2950/4312 loss(avg200) 1.0084 0.64s/upd, ~15 min left
+epoch 2/2 update 2975/4312 loss(avg200) 1.0153 0.64s/upd, ~14 min left
+epoch 2/2 update 3000/4312 loss(avg200) 0.9934 0.64s/upd, ~14 min left
+epoch 2/2 update 3025/4312 loss(avg200) 0.9956 0.64s/upd, ~14 min left
+epoch 2/2 update 3050/4312 loss(avg200) 0.9831 0.64s/upd, ~14 min left
+epoch 2/2 update 3075/4312 loss(avg200) 0.9861 0.64s/upd, ~13 min left
+epoch 2/2 update 3100/4312 loss(avg200) 0.9802 0.64s/upd, ~13 min left
+epoch 2/2 update 3125/4312 loss(avg200) 0.9718 0.64s/upd, ~13 min left
+epoch 2/2 update 3150/4312 loss(avg200) 0.9500 0.64s/upd, ~12 min left
+epoch 2/2 update 3175/4312 loss(avg200) 0.9803 0.64s/upd, ~12 min left
+epoch 2/2 update 3200/4312 loss(avg200) 1.0193 0.64s/upd, ~12 min left
+epoch 2/2 update 3225/4312 loss(avg200) 1.0087 0.64s/upd, ~12 min left
+epoch 2/2 update 3250/4312 loss(avg200) 1.0069 0.64s/upd, ~11 min left
+epoch 2/2 update 3275/4312 loss(avg200) 0.9895 0.64s/upd, ~11 min left
+epoch 2/2 update 3300/4312 loss(avg200) 0.9796 0.64s/upd, ~11 min left
+epoch 2/2 update 3325/4312 loss(avg200) 0.9854 0.64s/upd, ~11 min left
+epoch 2/2 update 3350/4312 loss(avg200) 0.9849 0.64s/upd, ~10 min left
+epoch 2/2 update 3375/4312 loss(avg200) 0.9765 0.64s/upd, ~10 min left
+epoch 2/2 update 3400/4312 loss(avg200) 0.9921 0.64s/upd, ~10 min left
+epoch 2/2 update 3425/4312 loss(avg200) 1.0050 0.64s/upd, ~9 min left
+epoch 2/2 update 3450/4312 loss(avg200) 0.9831 0.64s/upd, ~9 min left
+epoch 2/2 update 3475/4312 loss(avg200) 0.9526 0.64s/upd, ~9 min left
+epoch 2/2 update 3500/4312 loss(avg200) 0.9623 0.64s/upd, ~9 min left
+epoch 2/2 update 3525/4312 loss(avg200) 0.9930 0.64s/upd, ~8 min left
+epoch 2/2 update 3550/4312 loss(avg200) 0.9935 0.64s/upd, ~8 min left
+epoch 2/2 update 3575/4312 loss(avg200) 0.9969 0.64s/upd, ~8 min left
+epoch 2/2 update 3600/4312 loss(avg200) 0.9928 0.64s/upd, ~8 min left
+epoch 2/2 update 3625/4312 loss(avg200) 0.9716 0.64s/upd, ~7 min left
+epoch 2/2 update 3650/4312 loss(avg200) 0.9697 0.64s/upd, ~7 min left
+epoch 2/2 update 3675/4312 loss(avg200) 0.9895 0.64s/upd, ~7 min left
+epoch 2/2 update 3700/4312 loss(avg200) 0.9838 0.64s/upd, ~7 min left
+epoch 2/2 update 3725/4312 loss(avg200) 0.9653 0.64s/upd, ~6 min left
+epoch 2/2 update 3750/4312 loss(avg200) 0.9744 0.64s/upd, ~6 min left
+epoch 2/2 update 3775/4312 loss(avg200) 0.9943 0.64s/upd, ~6 min left
+epoch 2/2 update 3800/4312 loss(avg200) 1.0163 0.64s/upd, ~5 min left
+epoch 2/2 update 3825/4312 loss(avg200) 0.9988 0.64s/upd, ~5 min left
+epoch 2/2 update 3850/4312 loss(avg200) 0.9849 0.64s/upd, ~5 min left
+epoch 2/2 update 3875/4312 loss(avg200) 0.9827 0.65s/upd, ~5 min left
+epoch 2/2 update 3900/4312 loss(avg200) 0.9694 0.65s/upd, ~4 min left
+epoch 2/2 update 3925/4312 loss(avg200) 0.9833 0.65s/upd, ~4 min left
+epoch 2/2 update 3950/4312 loss(avg200) 0.9812 0.65s/upd, ~4 min left
+epoch 2/2 update 3975/4312 loss(avg200) 0.9700 0.65s/upd, ~4 min left
+epoch 2/2 update 4000/4312 loss(avg200) 0.9807 0.65s/upd, ~3 min left
+epoch 2/2 update 4025/4312 loss(avg200) 0.9772 0.65s/upd, ~3 min left
+epoch 2/2 update 4050/4312 loss(avg200) 0.9788 0.65s/upd, ~3 min left
+epoch 2/2 update 4075/4312 loss(avg200) 0.9896 0.65s/upd, ~3 min left
+epoch 2/2 update 4100/4312 loss(avg200) 0.9802 0.65s/upd, ~2 min left
+epoch 2/2 update 4125/4312 loss(avg200) 0.9846 0.65s/upd, ~2 min left
+epoch 2/2 update 4150/4312 loss(avg200) 1.0138 0.65s/upd, ~2 min left
+epoch 2/2 update 4175/4312 loss(avg200) 1.0005 0.65s/upd, ~1 min left
+epoch 2/2 update 4200/4312 loss(avg200) 0.9813 0.65s/upd, ~1 min left
+epoch 2/2 update 4225/4312 loss(avg200) 0.9730 0.65s/upd, ~1 min left
+epoch 2/2 update 4250/4312 loss(avg200) 0.9707 0.65s/upd, ~1 min left
+epoch 2/2 update 4275/4312 loss(avg200) 0.9799 0.65s/upd, ~0 min left
+epoch 2/2 update 4300/4312 loss(avg200) 0.9727 0.65s/upd, ~0 min left
+{
+ "validation_metrics": {
+  "log_loss": 1.0066209560013057,
+  "accuracy": 0.49582463465553234,
+  "macro_f1": 0.49016479352297465,
+  "per_class_f1": [
+   0.5295904727184348,
+   0.5293185419968305,
+   0.4115853658536585
+  ],
+  "ece_top_label": 0.0348113753210987,
+  "ece_classwise_mean": 0.02784005590071655,
+  "ece_classwise": [
+   0.03394738114322679,
+   0.029822719075649626,
+   0.01975006748327324
+  ],
+  "mean_confidence": 0.5301650363320269,
+  "predicted_class_share": [
+   0.36673625608907445,
+   0.37160751565762007,
+   0.2616562282533055
+  ],
+  "log_loss_ci95": [
+   0.9970031084432591,
+   1.0158536634281221
+  ]
+ },
+ "validation_metrics_crossfit_temperature": {
+  "log_loss": 1.0023398130135748,
+  "accuracy": 0.49582463465553234,
+  "macro_f1": 0.49016479352297465,
+  "per_class_f1": [
+   0.5295904727184348,
+   0.5293185419968305,
+   0.4115853658536585
+  ],
+  "ece_top_label": 0.010079792918351219,
+  "ece_classwise_mean": 0.014008599951999429,
+  "ece_classwise": [
+   0.01363842865233887,
+   0.011258421723392913,
+   0.0171289494802665
+  ],
+  "mean_confidence": 0.49635204591912613,
+  "predicted_class_share": [
+   0.36673625608907445,
+   0.37160751565762007,
+   0.2616562282533055
+  ],
+  "temperatures": [
+   1.244513393005529,
+   1.2286265837894268
+  ]
+ },
+ "order_check": {
+  "max_abs_prob_diff_after_swap": 3.191642861111177e-08,
+  "top_label_agreement_after_swap": 1.0
+ }
+}
+Done; local test not scored
