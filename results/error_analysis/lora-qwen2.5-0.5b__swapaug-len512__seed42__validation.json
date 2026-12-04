@@ -1,0 +1,309 @@
+{
+  "file": "lora-qwen2.5-0.5b__swapaug-len512__seed42__validation",
+  "n": 11496,
+  "headline": {
+    "log_loss": 1.0619578542054688,
+    "accuracy": 0.43562978427279053,
+    "macro_f1": 0.4346038731658041,
+    "per_class_f1": [
+      0.4433497536945813,
+      0.44502552608641516,
+      0.41543633971641575
+    ],
+    "ece_top_label": 0.031373410284107284,
+    "ece_classwise_mean": 0.024324048072672022,
+    "ece_classwise": [
+      0.024014145999461195,
+      0.024759951738967934,
+      0.024198046479586944
+    ],
+    "mean_confidence": 0.40425637398868325,
+    "predicted_class_share": [
+      0.3572546972860125,
+      0.3566457898399443,
+      0.28609951287404317
+    ]
+  },
+  "confusion_counts": [
+    [
+      1800,
+      1246,
+      967
+    ],
+    [
+      1243,
+      1787,
+      901
+    ],
+    [
+      1064,
+      1067,
+      1421
+    ]
+  ],
+  "confusion_row_normalised": [
+    [
+      0.4485,
+      0.3105,
+      0.241
+    ],
+    [
+      0.3162,
+      0.4546,
+      0.2292
+    ],
+    [
+      0.2995,
+      0.3004,
+      0.4001
+    ]
+  ],
+  "per_class_recall": [
+    0.448542237727386,
+    0.4545917069447978,
+    0.4000563063063063
+  ],
+  "predicted_distribution_when_true_tie": [
+    0.2995,
+    0.3004,
+    0.4001
+  ],
+  "true_distribution_when_predicted_tie": [
+    0.294,
+    0.2739,
+    0.432
+  ],
+  "accuracy_true_A": 0.448542237727386,
+  "accuracy_true_B": 0.4545917069447978,
+  "accuracy_true_tie": 0.4000563063063063,
+  "confidence_deciles": [
+    {
+      "decile": 1,
+      "n": 1150,
+      "conf_min": 0.47599068567122094,
+      "conf_mean": 0.5143759003165552,
+      "accuracy": 0.6434782608695652,
+      "log_loss": 0.9275051092038102
+    },
+    {
+      "decile": 2,
+      "n": 1150,
+      "conf_min": 0.43882670998573303,
+      "conf_mean": 0.45543552545219823,
+      "accuracy": 0.5243478260869565,
+      "log_loss": 1.0235731349760753
+    },
+    {
+      "decile": 3,
+      "n": 1150,
+      "conf_min": 0.41809598167026085,
+      "conf_mean": 0.42740858862829,
+      "accuracy": 0.4817391304347826,
+      "log_loss": 1.0561662548096216
+    },
+    {
+      "decile": 4,
+      "n": 1150,
+      "conf_min": 0.4037294119874344,
+      "conf_mean": 0.4106864871117927,
+      "accuracy": 0.4365217391304348,
+      "log_loss": 1.0680124772575454
+    },
+    {
+      "decile": 5,
+      "n": 1150,
+      "conf_min": 0.3918337763572667,
+      "conf_mean": 0.3974714180581444,
+      "accuracy": 0.42,
+      "log_loss": 1.0818159952735784
+    },
+    {
+      "decile": 6,
+      "n": 1150,
+      "conf_min": 0.3818225711584091,
+      "conf_mean": 0.38668905022813926,
+      "accuracy": 0.3765217391304348,
+      "log_loss": 1.0899281230598805
+    },
+    {
+      "decile": 7,
+      "n": 1149,
+      "conf_min": 0.3725612704074193,
+      "conf_mean": 0.37708888433880805,
+      "accuracy": 0.37946040034812883,
+      "log_loss": 1.0867064556799115
+    },
+    {
+      "decile": 8,
+      "n": 1149,
+      "conf_min": 0.3636219813058666,
+      "conf_mean": 0.3682808629096139,
+      "accuracy": 0.3733681462140992,
+      "log_loss": 1.0929438387183392
+    },
+    {
+      "decile": 9,
+      "n": 1149,
+      "conf_min": 0.3534582081924512,
+      "conf_mean": 0.358537020615832,
+      "accuracy": 0.36640557006092256,
+      "log_loss": 1.0950222189024166
+    },
+    {
+      "decile": 10,
+      "n": 1149,
+      "conf_min": 0.33393102389368484,
+      "conf_mean": 0.34644506861051994,
+      "accuracy": 0.35422106179286333,
+      "log_loss": 1.0980135033907872
+    }
+  ],
+  "ece_by_decile_gap": 0.0333979689993703,
+  "worst_slices": [
+    {
+      "slice": "B_has_header",
+      "value": true,
+      "n": 402,
+      "log_loss": 1.1028986403073457,
+      "accuracy": 0.3034825870646766,
+      "macro_f1": 0.30197945383937247,
+      "tie_recall": 0.25925925925925924
+    },
+    {
+      "slice": "A_has_code",
+      "value": true,
+      "n": 1140,
+      "log_loss": 1.0964274126344962,
+      "accuracy": 0.34649122807017546,
+      "macro_f1": 0.344716368104612,
+      "tie_recall": 0.30684931506849317
+    },
+    {
+      "slice": "B_has_code",
+      "value": true,
+      "n": 1123,
+      "log_loss": 1.096045189139339,
+      "accuracy": 0.3383793410507569,
+      "macro_f1": 0.33686384516535933,
+      "tie_recall": 0.30548302872062666
+    }
+  ],
+  "high_confidence_errors": {
+    "n_wrong": 6488,
+    "n_conf_above_0.6": 2,
+    "n_conf_above_0.8": 0,
+    "max_confidence_on_a_wrong_row": 0.6137410769708054,
+    "examples": [
+      {
+        "id": "317481198",
+        "top1_confidence": 0.6137,
+        "true_label": "A wins",
+        "predicted_label": "tie",
+        "abs_log_length_ratio": 0.235,
+        "prompt_chars": 99,
+        "prompt_head": " A first-order reaction has a half-life of 34 minutes. What is the rate constant for this reaction?",
+        "response_a_head": "The half-life (t1/2) of a first-order reaction is related to the rate constant (k) by the following equation:  \\( t1/2 =",
+        "response_b_head": "The half-life of a first-order reaction can be calculated using the equation t1/2 = ln(2) / k, where t1/2 is the half-li"
+      },
+      {
+        "id": "1682984573",
+        "top1_confidence": 0.6083,
+        "true_label": "B wins",
+        "predicted_label": "tie",
+        "abs_log_length_ratio": 0.962,
+        "prompt_chars": 100,
+        "prompt_head": "Sally (a girl) has three brothers.  Each brother has two sisters.  How many sisters does Sally have?",
+        "response_a_head": "* Sally has 3 brothers * Each of Sally's 3 brothers has 2 sisters * So the 3 brothers together have 3 * 2 = 6 sisters * ",
+        "response_b_head": "Sally, a girl, has three brothers. Each brother has two sisters, and Sally is one of those sisters. Therefore, Sally has"
+      },
+      {
+        "id": "2094942759",
+        "top1_confidence": 0.592,
+        "true_label": "A wins",
+        "predicted_label": "B wins",
+        "abs_log_length_ratio": 1.056,
+        "prompt_chars": 52,
+        "prompt_head": "What is the biggest mistery in the entire universe ?",
+        "response_a_head": "The biggest mystery in the entire universe is the concept of dark matter and dark energy. Dark matter is a form of matte",
+        "response_b_head": "As an AI, I don't perceive things in terms of \"mysteries\" being \"bigger\" or \"smaller.\" However, there are several profou"
+      },
+      {
+        "id": "557792385",
+        "top1_confidence": 0.5903,
+        "true_label": "A wins",
+        "predicted_label": "tie",
+        "abs_log_length_ratio": 0.184,
+        "prompt_chars": 60,
+        "prompt_head": "If 3 shirts take 1 hour to dry, how long does 6 shirts take?",
+        "response_a_head": "If 3 shirts take 1 hour to dry, then 6 shirts would take the same amount of time to dry, assuming the drying conditions ",
+        "response_b_head": "If 3 shirts take 1 hour to dry, we can say that 1 shirt takes 1/3 of an hour to dry. To find out how long it takes to dr"
+      },
+      {
+        "id": "3774345543",
+        "top1_confidence": 0.5896,
+        "true_label": "A wins",
+        "predicted_label": "tie",
+        "abs_log_length_ratio": 0.712,
+        "prompt_chars": 92,
+        "prompt_head": "Sally (a girl) has 3 brothers. Each brother has 2 sisters. How many sisters does sally have?",
+        "response_a_head": "Sally is one of the sisters, so she has one sister.",
+        "response_b_head": "Sally has 3 brothers and each brother has 2 sisters, so Sally has a total of 3 \\* 2 = <<3*2=6>>6 sisters."
+      },
+      {
+        "id": "100562184",
+        "top1_confidence": 0.5866,
+        "true_label": "A wins",
+        "predicted_label": "tie",
+        "abs_log_length_ratio": 0.454,
+        "prompt_chars": 92,
+        "prompt_head": "Sally (a girl) has 3 brothers. Each brother has 2 sisters. How many sisters does sally have?",
+        "response_a_head": "Sally is one of the 2 sisters of her 3 brothers. So, Sally has 1 sister.",
+        "response_b_head": "Sally has 3 brothers, and each of her brothers has 2 sisters, so Sally has a total of 3 \\* 2 = <<3*2=6>>6 sisters."
+      },
+      {
+        "id": "3774524045",
+        "top1_confidence": 0.5818,
+        "true_label": "tie",
+        "predicted_label": "A wins",
+        "abs_log_length_ratio": 1.49,
+        "prompt_chars": 23,
+        "prompt_head": "WHAT IS kaffee kuchen ,",
+        "response_a_head": "Kaffee-Kuchen, also known as \"Coffee and Cake,\" is a traditional German custom that has been around for over a century. ",
+        "response_b_head": "Kaffee Kuchen is a German term that literally translates to \"coffee cake\". It refers to a variety of cakes that are typi"
+      },
+      {
+        "id": "654045991",
+        "top1_confidence": 0.5772,
+        "true_label": "B wins",
+        "predicted_label": "tie",
+        "abs_log_length_ratio": 0.357,
+        "prompt_chars": 122,
+        "prompt_head": "you are a highly talented mathematician. your job is to answer math question. What is the value of x in equation 2x-3=-7",
+        "response_a_head": "Your question appears to be missing a parenthesis at the end, which would allow me to properly calculate the value of x.",
+        "response_b_head": "To solve for the value of x in the equation 2x - 3 = -7, we need to isolate the variable x on one side of the equation. "
+      },
+      {
+        "id": "1312512326",
+        "top1_confidence": 0.5738,
+        "true_label": "A wins",
+        "predicted_label": "tie",
+        "abs_log_length_ratio": 0.202,
+        "prompt_chars": 123,
+        "prompt_head": "there are 8 birds on the tree, i shot one dead with my gun and it fell off, how many living birds are left on the tree n",
+        "response_a_head": "After you shot one bird, the noise from the gun would have likely scared the remaining birds, causing them to fly away. ",
+        "response_b_head": "There would be no living birds left on the tree because the sound of the gun would likely scare the rest of the birds aw"
+      },
+      {
+        "id": "236093961",
+        "top1_confidence": 0.573,
+        "true_label": "B wins",
+        "predicted_label": "tie",
+        "abs_log_length_ratio": 0.213,
+        "prompt_chars": 191,
+        "prompt_head": "Which date ranges are open for a 10-day photography expedition? A) 13 Jan, 2013 to 18 Jan, 2013 B) 24 Dec, 2012 to 01 Ja",
+        "response_a_head": "The date ranges that are open for a 10-day photography expedition are: A) 13 Jan, 2013 to 18 Jan, 2013 D) 08 Sep, 2023 t",
+        "response_b_head": "Out of the given options, the date range that fits a 10-day photography expedition is:  D) 08 Sep, 2023 to 17 Sep, 2023 "
+      }
+    ]
+  }
+}

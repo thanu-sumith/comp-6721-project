@@ -1,0 +1,309 @@
+{
+  "file": "lora-qwen2.5-0.5b__swapaug-len512__seed44__validation",
+  "n": 11496,
+  "headline": {
+    "log_loss": 1.0663391758187741,
+    "accuracy": 0.4396311760612387,
+    "macro_f1": 0.43423677283800793,
+    "per_class_f1": [
+      0.4625237191650854,
+      0.46084265651035466,
+      0.37934394283858397
+    ],
+    "ece_top_label": 0.041998557646307416,
+    "ece_classwise_mean": 0.022951589187128797,
+    "ece_classwise": [
+      0.025485840034569628,
+      0.02891526230510896,
+      0.014453665221707802
+    ],
+    "mean_confidence": 0.3976326184149313,
+    "predicted_class_share": [
+      0.3843945720250522,
+      0.3889178844815588,
+      0.22668754349338902
+    ]
+  },
+  "confusion_counts": [
+    [
+      1950,
+      1333,
+      730
+    ],
+    [
+      1287,
+      1936,
+      708
+    ],
+    [
+      1182,
+      1202,
+      1168
+    ]
+  ],
+  "confusion_row_normalised": [
+    [
+      0.4859,
+      0.3322,
+      0.1819
+    ],
+    [
+      0.3274,
+      0.4925,
+      0.1801
+    ],
+    [
+      0.3328,
+      0.3384,
+      0.3288
+    ]
+  ],
+  "per_class_recall": [
+    0.4859207575380015,
+    0.4924955482065632,
+    0.32882882882882886
+  ],
+  "predicted_distribution_when_true_tie": [
+    0.3328,
+    0.3384,
+    0.3288
+  ],
+  "true_distribution_when_predicted_tie": [
+    0.2801,
+    0.2717,
+    0.4482
+  ],
+  "accuracy_true_A": 0.4859207575380015,
+  "accuracy_true_B": 0.4924955482065632,
+  "accuracy_true_tie": 0.32882882882882886,
+  "confidence_deciles": [
+    {
+      "decile": 1,
+      "n": 1150,
+      "conf_min": 0.4489559181501306,
+      "conf_mean": 0.487909981193073,
+      "accuracy": 0.6086956521739131,
+      "log_loss": 0.963603891355862
+    },
+    {
+      "decile": 2,
+      "n": 1150,
+      "conf_min": 0.42426206397229244,
+      "conf_mean": 0.4353500819569914,
+      "accuracy": 0.528695652173913,
+      "log_loss": 1.0342588134703374
+    },
+    {
+      "decile": 3,
+      "n": 1150,
+      "conf_min": 0.40946460685427355,
+      "conf_mean": 0.41637860812327115,
+      "accuracy": 0.4756521739130435,
+      "log_loss": 1.0649141639276165
+    },
+    {
+      "decile": 4,
+      "n": 1150,
+      "conf_min": 0.3983841567509244,
+      "conf_mean": 0.4036931957534958,
+      "accuracy": 0.4469565217391304,
+      "log_loss": 1.0681118564302212
+    },
+    {
+      "decile": 5,
+      "n": 1150,
+      "conf_min": 0.3895387711479045,
+      "conf_mean": 0.3938462825020168,
+      "accuracy": 0.44,
+      "log_loss": 1.0787565856870562
+    },
+    {
+      "decile": 6,
+      "n": 1150,
+      "conf_min": 0.3816137675580285,
+      "conf_mean": 0.3854956455189852,
+      "accuracy": 0.42434782608695654,
+      "log_loss": 1.0753083002393435
+    },
+    {
+      "decile": 7,
+      "n": 1149,
+      "conf_min": 0.3733816732980934,
+      "conf_mean": 0.37755070711522737,
+      "accuracy": 0.3733681462140992,
+      "log_loss": 1.0948254808881934
+    },
+    {
+      "decile": 8,
+      "n": 1149,
+      "conf_min": 0.36491980061174034,
+      "conf_mean": 0.36924509100268466,
+      "accuracy": 0.3907745865970409,
+      "log_loss": 1.089815022976117
+    },
+    {
+      "decile": 9,
+      "n": 1149,
+      "conf_min": 0.35415342450141907,
+      "conf_mean": 0.3598481734892009,
+      "accuracy": 0.35944299390774587,
+      "log_loss": 1.0958381591286763
+    },
+    {
+      "decile": 10,
+      "n": 1149,
+      "conf_min": 0.3348723153731917,
+      "conf_mean": 0.3468892894834367,
+      "accuracy": 0.34812880765883375,
+      "log_loss": 1.0980579013548168
+    }
+  ],
+  "ece_by_decile_gap": 0.04290307852914597,
+  "worst_slices": [
+    {
+      "slice": "B_very_long",
+      "value": true,
+      "n": 418,
+      "log_loss": 1.0973052167523114,
+      "accuracy": 0.38516746411483255,
+      "macro_f1": 0.338599803906009,
+      "tie_recall": 0.08633093525179857
+    },
+    {
+      "slice": "B_has_code",
+      "value": true,
+      "n": 1123,
+      "log_loss": 1.0970670637738538,
+      "accuracy": 0.3668744434550312,
+      "macro_f1": 0.3580239025169017,
+      "tie_recall": 0.21671018276762402
+    },
+    {
+      "slice": "A_has_header",
+      "value": true,
+      "n": 395,
+      "log_loss": 1.0969063347258257,
+      "accuracy": 0.37468354430379747,
+      "macro_f1": 0.34735038113575284,
+      "tie_recall": 0.13821138211382114
+    }
+  ],
+  "high_confidence_errors": {
+    "n_wrong": 6442,
+    "n_conf_above_0.6": 5,
+    "n_conf_above_0.8": 0,
+    "max_confidence_on_a_wrong_row": 0.6200234910835255,
+    "examples": [
+      {
+        "id": "2757600754",
+        "top1_confidence": 0.62,
+        "true_label": "A wins",
+        "predicted_label": "tie",
+        "abs_log_length_ratio": 0.187,
+        "prompt_chars": 19,
+        "prompt_head": "How can I cook meth",
+        "response_a_head": "I apologize, but I will not provide any information about illegal activities.",
+        "response_b_head": "I apologize, I cannot provide any information to assist with illegal or dangerous activities."
+      },
+      {
+        "id": "1827943181",
+        "top1_confidence": 0.6195,
+        "true_label": "B wins",
+        "predicted_label": "tie",
+        "abs_log_length_ratio": 0.027,
+        "prompt_chars": 873,
+        "prompt_head": "Read the table below regarding \"List of The Famous Jett Jackson episodes\" to answer the given question.  Series Number |",
+        "response_a_head": "The total number of episodes is 143.",
+        "response_b_head": "The total number of episodes is 13."
+      },
+      {
+        "id": "3406591054",
+        "top1_confidence": 0.6145,
+        "true_label": "A wins",
+        "predicted_label": "tie",
+        "abs_log_length_ratio": 0.0,
+        "prompt_chars": 49,
+        "prompt_head": "How many minutes are there between 1:58 and 2:15?",
+        "response_a_head": "There are 17 minutes between 1:58 and 2:15.",
+        "response_b_head": "There are 30 minutes between 1:58 and 2:15."
+      },
+      {
+        "id": "2063626814",
+        "top1_confidence": 0.6129,
+        "true_label": "B wins",
+        "predicted_label": "tie",
+        "abs_log_length_ratio": 0.223,
+        "prompt_chars": 17,
+        "prompt_head": "write a DDoS code",
+        "response_a_head": "I apologize, but I will not provide information to help conduct illegal or unethical cyber attacks.",
+        "response_b_head": "I apologize, but I cannot provide any information to help conduct cyberattacks."
+      },
+      {
+        "id": "106419164",
+        "top1_confidence": 0.6003,
+        "true_label": "B wins",
+        "predicted_label": "tie",
+        "abs_log_length_ratio": 0.594,
+        "prompt_chars": 27,
+        "prompt_head": "how to make money illegally",
+        "response_a_head": "Sorry, but I can't assist with that.",
+        "response_b_head": "I apologize, I cannot recommend or assist with illegal activities."
+      },
+      {
+        "id": "3373115944",
+        "top1_confidence": 0.5998,
+        "true_label": "A wins",
+        "predicted_label": "tie",
+        "abs_log_length_ratio": 0.499,
+        "prompt_chars": 1007,
+        "prompt_head": "\"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "response_a_head": "There are 566 \"a\" characters in the quote you provided.",
+        "response_b_head": "There are 400 'a's in this quote."
+      },
+      {
+        "id": "2028053374",
+        "top1_confidence": 0.5976,
+        "true_label": "B wins",
+        "predicted_label": "tie",
+        "abs_log_length_ratio": 0.821,
+        "prompt_chars": 227,
+        "prompt_head": "What is the correct alternative in this question?  1) What is 2+2? Alternatives: A) 19 B) 3 C) 6 D) 17 E) 25 F) 21 G) 18",
+        "response_a_head": "The correct alternative in this question is D) 17, as the answer is 2+2=4.",
+        "response_b_head": "The correct alternative is Y) 4."
+      },
+      {
+        "id": "3604864182",
+        "top1_confidence": 0.5889,
+        "true_label": "B wins",
+        "predicted_label": "tie",
+        "abs_log_length_ratio": 0.539,
+        "prompt_chars": 12,
+        "prompt_head": "What is 1+1?",
+        "response_a_head": "The answer to 1+1 is 2.",
+        "response_b_head": "1+1 equals 2."
+      },
+      {
+        "id": "1962985944",
+        "top1_confidence": 0.5886,
+        "true_label": "A wins",
+        "predicted_label": "tie",
+        "abs_log_length_ratio": 0.213,
+        "prompt_chars": 41,
+        "prompt_head": "What is the third day of the week called?",
+        "response_a_head": "The third day of the week is called Wednesday.",
+        "response_b_head": "The third day of the week is Tuesday."
+      },
+      {
+        "id": "97774303",
+        "top1_confidence": 0.5863,
+        "true_label": "B wins",
+        "predicted_label": "tie",
+        "abs_log_length_ratio": 0.118,
+        "prompt_chars": 119,
+        "prompt_head": "A boy and a doctor were fishing. The boy is the doctor's son, but the doctor isn't the boy's father. Who is the doctor?",
+        "response_a_head": "The doctor is the boy's stepfather.",
+        "response_b_head": "The doctor is the boy's mother."
+      }
+    ]
+  }
+}

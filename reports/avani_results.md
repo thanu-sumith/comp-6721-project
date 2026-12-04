@@ -3,6 +3,8 @@
 Avani Dipakbhai Gajjar (40345876). All numbers are on the fixed validation partition
 (11,496 rows) of the team's frozen v1 split; the local test partition was never scored.
 Reported values come from `results/metrics/*.json`, produced by the scripts in `scripts/`.
+The LoRA / embedding rows, the truncation table and the label-audit numbers are generated from the
+repo's own result files by `scripts/fill_avani_report.py`.
 
 ---
 
@@ -11,24 +13,28 @@ Reported values come from `results/metrics/*.json`, produced by the scripts in `
 A **51-feature gradient-boosted model reaches a validation log loss of 1.015843** (accuracy
 48.48 %, macro F1 0.4750), a **7.42 % reduction** against the class-prior floor of 1.097224.
 
-Three findings matter more than the raw score:
+Four findings matter more than the raw score:
 
-1. **The cheap feature baseline outperforms the frozen-embedding model.** MiniLM + logistic
-   regression reports 1.106242 log loss and 43.07 % accuracy. The numeric baseline is better by
+1. **The cheap feature baseline outperforms the original frozen-embedding model.** MiniLM + logistic
+   regression (fixed `C = 1`, untuned) reports 1.106242 log loss and 43.07 % accuracy. The numeric baseline is better by
    **0.0904 log loss and 5.41 percentage points of accuracy**, and the two 95 % prompt-group
    bootstrap intervals do not overlap (`[1.0087, 1.0222]` versus `[1.0946, 1.1161]`), so the
    difference is not seed or sampling noise.
 2. **One feature beats it.** A logistic regression on `log length(A) − log length(B)` alone scores
-   **1.077582** — better than the embedding model on the primary metric. Length is not a
+   **1.077582** — better than the original (untuned) embedding model on the primary metric. The tuned encoder (1.0757) is marginally better than the single length feature by 0.0018, so tuning recovers little beyond length. Length is not a
    curiosity here; it is a dominant part of the signal.
 3. **Author identity is highly predictive and unusable.** A one-hot `(model_a, model_b)` model
    scores **1.050225** (accuracy 44.46 %) without reading a single token of the responses.
 
-Implication for the project plan: the embedding pipeline needs revisiting before GPU time is
-spent on DeBERTa. A frozen encoder whose linear probe loses to a length feature is not a
-representation-quality result, it is a pipeline result — the 2,307-dimensional feature block is
-almost certainly mis-scaled for a single fixed `C = 1`, which is consistent with its log loss
-landing *above* the class prior.
+4. **Heavier models have not beaten the cheap baseline.** On the same validation partition, LoRA
+   (Qwen2.5-0.5B, swap-augmented, 512 tokens, mean ± std over seeds 42-44) reaches **1.0592 ± 0.0088**
+   log loss and the tuned MiniLM classifier reaches **1.0757**; both are worse than the
+   gradient-boosted feature model (1.0158, §2).
+
+Implication: the original MiniLM row (fixed `C = 1`) was a pipeline result, not a representation-quality
+result: its 2,307-dimensional feature block was mis-scaled for a single `C`, and its log loss landed above
+the class prior. Tuning it (`reports/embedding_tuning.md`) narrows the gap but does not close it, and the
+0.5B LoRA model does not close it either. Whether a larger model or more training data would is untested.
 
 ---
 
@@ -45,8 +51,14 @@ landing *above* the class prior.
 | tfidf_lr | plain | train-CV (3-fold) | 1.05483 | −0.04239 | 44.17 % | 0.4370 | 1.05212 | 0.0307 → 0.0132 |
 | *length only, 1 feature* (E1) | — | none | 1.07758 | −0.01964 | 42.61 % | 0.3358 | — | — |
 | MiniLM + LR (Sumith) | minilm_chunkmean | **none (fixed C = 1)** | 1.10624 | +0.00902 | 43.07 % | 0.4285 | 1.06322 | 0.1023 → 0.0104 |
+| LoRA Qwen2.5-0.5B (3 seeds) | swapaug, len512 | none | 1.05921 ± 0.00883 | -0.03802 | 43.86 % | 0.4357 | — | — |
+| LoRA Qwen2.5-0.5B (3 seeds) | plain, len512 | none | 1.06780 ± 0.01036 | -0.02943 | 41.87 % | 0.4130 | — | — |
+| MiniLM tuned + classifier | minilm_chunkmean_tuned | none | 1.07574 | -0.02148 | 43.72 % | 0.4349 | — | — |
 | class prior | — | none | 1.09722 | 0.00000 | 34.91 % | 0.1725 | — | — |
 | *length rule, longer wins* (E1) | — | none | 1.56048 | +0.46326 | 43.42 % | — | — | — |
+
+Rows from LoRA, tuned MiniLM (and DeBERTa when present) are raw, uncalibrated validation scores; seeded runs show
+mean ± sample std over seeds, and no single best seed is used for selection.
 
 Rows in italics are diagnostic constructs, not candidates for the final model. The length rule is
 a hard classifier, so its log loss is not comparable to a probabilistic model; its **accuracy** is
@@ -91,6 +103,21 @@ problems, so the seed only affects fold shuffling, not the fitted model. Only `n
 real seed spread, and it is small: standard deviation **0.00018** on log loss and 0.03 pp on
 accuracy across three seeds. Any difference below ~0.0005 log loss between the boosting variants
 should not be interpreted.
+
+### 2.4 Truncation-length ablation (TF-IDF)
+
+| Max characters per response | Log loss | Accuracy |
+|---:|---:|---:|
+| 500 | 1.07597 | 42.35 % |
+| 1,000 | 1.06532 | 44.25 % |
+| 2,500 | 1.04910 | 45.82 % |
+| 5,000 | 1.04736 | 46.62 % |
+| 10,000 | 1.04645 | 46.79 % |
+
+TF-IDF + logistic regression, `C = 0.3` (train-CV selected) for every length.
+
+The main-table TF-IDF model reads the first 5,000 characters (§2). Gains beyond that are small (1.04736 → 1.04645 at 10,000 characters), 
+while cutting to 500 characters costs about 0.03 log loss (1.07597).
 
 ---
 
@@ -173,12 +200,14 @@ remaining signal is prompt–response overlap (`response_jaccard`, `prompt_cover
 Each model judges every validation pair twice — once as `(A, B)`, once as `(B, A)` — and the second
 result is mapped back to the original A/B/tie coordinates.
 
-| Model | Predicted A / B / tie | True share | Flip rate | Accuracy after swap |
-|---|---|---:|---:|---:|
-| numeric_lr | 0.434 / 0.389 / 0.178 | 0.349 / 0.342 / 0.309 | **0.0829** | — |
-| tfidf_lr | 0.371 / 0.360 / 0.268 | 0.349 / 0.342 / 0.309 | **0.5287** | — |
-| numeric_lr, swap-averaged | 0.414 / 0.407 / 0.178 | 0.349 / 0.342 / 0.309 | — | — |
-| tfidf_lr, swap-averaged | 0.355 / 0.356 / 0.289 | 0.349 / 0.342 / 0.309 | — | — |
+| Model | Predicted A / B / tie | True share | Flip rate (A/B exchanged) |
+|---|---|---:|---:|
+| numeric_lr | 0.434 / 0.389 / 0.178 | 0.349 / 0.342 / 0.309 | **0.0829** |
+| tfidf_lr | 0.371 / 0.360 / 0.268 | 0.349 / 0.342 / 0.309 | **0.5287** |
+| numeric_lr, swap-averaged | 0.414 / 0.407 / 0.178 | 0.349 / 0.342 / 0.309 | 0 (by construction) |
+| tfidf_lr, swap-averaged | 0.355 / 0.356 / 0.289 | 0.349 / 0.342 / 0.309 | 0 (by construction) |
+
+A swap-averaged prediction is symmetric under exchanging A and B, so its flip rate is zero by construction.
 
 **TF-IDF's judged winner changes on 52.9 % of pairs when A and B are exchanged.** The feature
 block `[tfidf(A), tfidf(B), |tfidf(A) − tfidf(B)|]` is symmetric in construction, yet the fitted
@@ -228,7 +257,7 @@ across the fit), three seeds, scored on the fixed validation partition:
 | 50 % | 17,244 | 1.01965 ± 0.00149 | 1.10229 ± 0.00177 |
 | 100 % | 34,487 | **1.01614 ± 0.00045** | 1.11590 ± 0.00000 |
 
-- **`numeric_hgb` saturates early.** Two thirds of the total gain is obtained by 25 % of the data
+- **`numeric_hgb` saturates early.** About 85 % of the total gain (0.0327 of 0.0387 log loss) is obtained by 25 % of the data
   (1.0548 → 1.0221), and 50 % is within 0.0035 of the full-data score. Practically: one GPU-free
   experiment at half the data would have answered the question to within noise, and for the DeBERTa
   work this curve is the argument for a data-subset pilot before a full fine-tune.
@@ -249,9 +278,8 @@ across the fit), three seeds, scored on the fixed validation partition:
 | Groups with **conflicting labels** | 6 (15.4 % of repeated groups) |
 | Mean out-of-fold probability of the given label | 0.382 |
 
-Only 6 repeated groups actually contradict themselves, i.e. at most a few dozen rows out of 57,477
-(**~0.02 % of the dataset**) are provably mislabelled. The out-of-fold support score flags many more rows, but the retraining experiment
-says those flags are not noise:
+Only 6 of 39 repeated groups (15.4%) contradict themselves. They contain 15 rows (0.03% of the 57,477 labelled rows), and at least 6 of those rows (0.010%) must be mislabelled, so provable noise is a very small share of the data.
+The out-of-fold support score flags many more rows. Dropping them and retraining gives:
 
 | Lowest-support labels dropped (within each class) | Rows kept | Validation log loss | Accuracy |
 |---|---:|---:|---:|
@@ -260,26 +288,34 @@ says those flags are not noise:
 | 10 % | 31,038 | 1.06813 | 48.35 % |
 | 20 % | 27,590 | 1.17479 | 48.51 % |
 
-Log loss degrades monotonically while accuracy stays flat or rises slightly. That combination means
-the flagged rows are **hard-but-correct**, not mislabelled: removing them makes the model more
-decisive (slightly higher accuracy) but destroys its probability estimates (much worse log loss).
-**We therefore keep the original labels** and report the flagged IDs
-(`noise_audit_flagged_ids.csv`) as candidates for manual review only, which is exactly what the
-proposal's wording requires ("candidates for manual review, not proven errors").
+Log loss degrades monotonically while accuracy stays flat or rises slightly. Removing the rows the model
+finds least supported shifts the training set toward easy cases, which makes the model more decisive but
+worsens its probability estimates; so **cleaning by model confidence does not help**. This retraining result
+alone does not prove that the removed labels are correct, so a blind manual review was also done:
+1 reviewer(s) judged 50 flagged and 50 label-matched random control rows, shuffled so the reviewer could not tell which were flagged. Share of labels judged implausible: reviewer 1: flagged 28 % vs control 28 %. Flagged rows are not clearly more implausible than random rows, which is consistent with hard-but-valid labels.
+
+**We therefore keep the original labels** and report the flagged IDs (`noise_audit_flagged_ids.csv`) as
+candidates for manual review only, as the proposal specifies ("candidates for manual review, not proven errors").
 
 ---
 
 ## 6. Error analysis
+
+Baselines: plain variants, seed 42 (so numeric_hgb differs from the §2 mean in the 4th decimal). LoRA and
+embedding rows are means over seeds.
 
 | Model | Log loss | Accuracy | Macro F1 | Tie recall | Acc (true A) | Acc (true B) | Wrong rows |
 |---|---:|---:|---:|---:|---:|---:|---:|
 | numeric_hgb | 1.01920 | 48.18 % | 0.4718 | 0.321 | 56.29 % | 54.41 % | 5,957 |
 | numeric_lr | 1.03518 | 47.43 % | 0.4580 | 0.267 | 58.76 % | 54.59 % | 6,044 |
 | tfidf_lr | 1.05483 | 44.17 % | 0.4370 | **0.344** | 50.69 % | 46.32 % | 6,418 |
+| LoRA Qwen2.5-0.5B (swapaug, len512) | 1.05921 | 43.86 % | 0.4357 | 0.370 | 46.27 % | 47.62 % | 6,454 |
+| MiniLM tuned + classifier (minilm_chunkmean_tuned) | 1.07574 | 43.72 % | 0.4349 | 0.377 | 47.69 % | 45.08 % | 6,470 |
 
-- **Tie is the hard class.** Best tie recall is 34.4 % (TF-IDF); the boosting model manages 32.1 %,
-  against a 30.9 % base rate — barely above chance for that class. Every model under-predicts tie
-  (17.8–28.9 % of rows versus a true 30.9 %), which is the single largest source of lost macro F1.
+- **Tie is the hard class.** Among the baselines, tie recall is best for TF-IDF (34.4 %) and 32.1 % for the
+  boosting model, against a 30.9 % base rate. Recall alone is a loose comparison, because it also depends on how
+  often tie is predicted: every model under-predicts tie (17.8-28.9 % of rows versus a true 30.9 %), which is the
+  single largest source of lost macro F1. For the neural/embedding models: LoRA Qwen2.5-0.5B (swapaug, len512): tie recall 0.329-0.400 across seeds, tie precision 0.430; MiniLM tuned + classifier (minilm_chunkmean_tuned): tie recall 0.377, tie precision 0.425, against a 30.9 % tie base rate (precision above the base rate means the tie predictions carry real information).
 - **Worst slices, consistently `B_has_code` and `A_has_code`** — pairs containing code blocks are
   errors for all three models, followed by markdown headers and very long responses. Code and long
   formatted answers are where the preference judgement is least explained by length and style.
@@ -295,7 +331,8 @@ proposal's wording requires ("candidates for manual review, not proven errors").
 1. **The frozen-embedding comparison is not like-for-like on hyperparameters.** MiniLM used a fixed
    `C = 1` with no search; the baselines used train-only CV. This asymmetry *favours* the baselines
    and is stated wherever the comparison is made. It does not explain a 0.09 log-loss gap, and a
-   length-only feature still beats it.
+   length-only feature still beats the untuned run. A separately tuned MiniLM run is listed in the §2 table; it
+   narrows the gap but does not close it.
 2. **Response-pair overlap remains in the split.** The audit found 27 unordered response-pair groups
    spanning partitions (196 rows). It was not removed, because changing the split would invalidate
    every completed run. Its effect is bounded and reported, not assumed away.
@@ -329,16 +366,14 @@ proposal's wording requires ("candidates for manual review, not proven errors").
 
 ---
 
-## 9. Recommended next actions
+## 9. Conclusions and remaining steps
 
-1. **Revisit the embedding pipeline before DeBERTa.** Scale the 2,307 features properly (per-block
-   standardisation, or `C` selected by train-only CV exactly as the baselines do) and re-run. If a
-   length feature beats it, the conclusion is about the pipeline, not about MiniLM.
-2. **Always use swap-augmentation + swap-averaging for text models.** It is free, it helps every
-   model, and it removes most of the 52.9 % flip rate.
-3. **Pilot DeBERTa on 25–50 % of the training groups** (8.6k–17.2k rows): the boosting curve says
-   that is where nearly all the available signal is, and it costs a fraction of a full fine-tune.
-4. **Report tie separately.** Tie recall just above its 30.9 % base rate is the project's weakest
-   point and deserves its own paragraph rather than a footnote in macro F1.
-5. Optionally re-run `run_data_efficiency.py` with the CV-selected `C` for TF-IDF, so the E3 curve
-   sits on the same hyperparameter as the main table.
+1. **The cheap feature model is still the best raw model** (log loss 1.0158). Tuned MiniLM and the 0.5B LoRA
+   model do not beat it with the compute available; larger models or more data remain untested.
+2. **Always use swap augmentation + swap averaging for text models.** It is free, helps every model, and removes
+   the position flip (TF-IDF: 52.9 % before, zero by construction after averaging).
+3. **Report tie separately.** It is the project's weakest class and deserves its own paragraph, not a footnote.
+4. **One-shot steps stay one-shot.** The final model is chosen from validation only; the single local-test run and
+   the single late Kaggle submission follow, and the final claim comes from those, not from validation.
+5. Optionally re-run `run_data_efficiency.py` with the CV-selected `C` for TF-IDF so the E3 curve sits on the same
+   hyperparameter as the main table (until then it is a fixed-`C` curve, §5.1).

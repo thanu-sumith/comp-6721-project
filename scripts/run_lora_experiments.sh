@@ -37,4 +37,8 @@ run swapaug 43 512                    # extra seeds for the main configuration
 run swapaug 44 512
 run plain   43 512                    # extra seeds for the no-swap-augmentation variant
 run plain   44 512
+run swapaug 43 256 --eval-bs 16       # extra seeds for the truncation ablation
+run swapaug 44 256 --eval-bs 16
+run swapaug 43 1024 --bs 2 --accum 16 --eval-bs 4
+run swapaug 44 1024 --bs 2 --accum 16 --eval-bs 4
 echo "$(date '+%H:%M:%S') grid finished"

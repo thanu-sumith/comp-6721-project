@@ -50,6 +50,70 @@
         "A_has_code",
         "A_has_header"
       ]
+    },
+    "lora-qwen2.5-0.5b__swapaug-len512__seed42__validation": {
+      "log_loss": 1.0619578542054688,
+      "accuracy": 0.43562978427279053,
+      "macro_f1": 0.4346038731658041,
+      "illegal_perm": "none",
+      "accuracy_true_A": 0.448542237727386,
+      "accuracy_true_B": 0.4545917069447978,
+      "accuracy_true_tie": 0.4000563063063063,
+      "tie_recall": 0.4000563063063063,
+      "high_confidence_errors": 6488,
+      "worst_slices": [
+        "B_has_header",
+        "A_has_code",
+        "B_has_code"
+      ]
+    },
+    "lora-qwen2.5-0.5b__swapaug-len512__seed43__validation": {
+      "log_loss": 1.049327934739314,
+      "accuracy": 0.44058803061934587,
+      "macro_f1": 0.4382496750559089,
+      "illegal_perm": "none",
+      "accuracy_true_A": 0.4535260403688014,
+      "accuracy_true_B": 0.48155685576189267,
+      "accuracy_true_tie": 0.38063063063063063,
+      "tie_recall": 0.38063063063063063,
+      "high_confidence_errors": 6431,
+      "worst_slices": [
+        "B_very_long",
+        "A_has_header",
+        "B_has_code"
+      ]
+    },
+    "lora-qwen2.5-0.5b__swapaug-len512__seed44__validation": {
+      "log_loss": 1.0663391758187741,
+      "accuracy": 0.4396311760612387,
+      "macro_f1": 0.43423677283800793,
+      "illegal_perm": "none",
+      "accuracy_true_A": 0.4859207575380015,
+      "accuracy_true_B": 0.4924955482065632,
+      "accuracy_true_tie": 0.32882882882882886,
+      "tie_recall": 0.32882882882882886,
+      "high_confidence_errors": 6442,
+      "worst_slices": [
+        "B_very_long",
+        "B_has_code",
+        "A_has_header"
+      ]
+    },
+    "embeddings__minilm_chunkmean_tuned__seed42__validation": {
+      "log_loss": 1.0757418834606693,
+      "accuracy": 0.4371955462769659,
+      "macro_f1": 0.4348758603719847,
+      "illegal_perm": "none",
+      "accuracy_true_A": 0.4769499127834538,
+      "accuracy_true_B": 0.45077588399898244,
+      "accuracy_true_tie": 0.37725225225225223,
+      "tie_recall": 0.37725225225225223,
+      "high_confidence_errors": 6470,
+      "worst_slices": [
+        "A_has_code",
+        "B_has_code",
+        "A_has_header"
+      ]
     }
   }
 }

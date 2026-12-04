@@ -199,11 +199,32 @@ python scripts/run_lora.py --max-len 512 1024 2048 --no-swap-aug   # truncation 
 - Use the dependency pair in `requirements-llm.txt` (peft 0.10 with transformers 4.38). peft 0.21 needs a much newer transformers and fails to import with 4.38.
 - Several seeds (the proposal reports averages over seeds), for example in bash: `for s in 42 43 44; do python scripts/run_lora.py --max-len 1024 --seed $s; done`. Each seed writes its own prediction and metrics files.
 - On Kaggle / Colab: enable a GPU, clone the repo, upload `train.csv` to `data/raw/` and the two split files to `data/splits/` (private upload, never committed), then run the commands above.
-- Status: the scaled-down grid is done (Qwen2.5-0.5B, LoRA bf16, 8,000 training rows, 1 epoch, full validation, both A/B orders). Validation log loss, mean ± sd over 3 seeds: swap-aug 512 tokens 1.0592 ± 0.0088, plain 512 tokens 1.0678 ± 0.0104 (class prior 1.0972); single-seed length ablation: 256 → 1.0806, 1024 → 1.0385. These do not beat the team's best classical baseline (about 1.016). No QLoRA or 1.5B result at scale. Details: `reports/lora_results.md`, `reports/lora_section.md`.
+- Status: the scaled-down grid is done (Qwen2.5-0.5B, LoRA bf16, 8,000 training rows, 1 epoch, full validation, both A/B orders, 3 seeds per configuration). Validation log loss, mean ± sd: swap-aug 256 tokens 1.0778 ± 0.0029, 512 tokens 1.0592 ± 0.0088, 1024 tokens 1.0421 ± 0.0049; plain (no swap aug) 512 tokens 1.0678 ± 0.0104 (class prior 1.0972). These do not beat the team's best classical baseline (about 1.016). No QLoRA or 1.5B result at scale. Details: `reports/lora_results.md`, `reports/lora_section.md`.
 
 ## Evaluation rules
 
 Label order: `0 = A wins`, `1 = B wins`, `2 = tie`. Group by parsed prompt; a prompt never crosses partitions. Features, priors and models are fit on train only; hyperparameters are selected by prompt-grouped CV inside train; temperature scaling is fit on validation only (cross-fitted for reporting). The local test partition is scored once, at the end, by `run_local_test.py`. Hidden Kaggle labels are scored only by Kaggle (single late submission). Known limitation: 27 unordered response-pair groups (196 rows) cross partitions; this is audited and reported, not removed.
+
+## Avani's experiments (baselines, calibration, bias, data efficiency, error analysis)
+
+Prerequisites: `data/raw/train.csv` and `data/splits/` in place (see Setup above).
+Run from the repo root, in this order:
+
+```bash
+python scripts/run_baselines.py              # prior, numeric LR/HGB, TF-IDF LR (train-only C selection)
+python scripts/run_truncation_ablation.py    # TF-IDF at 500 / 1k / 2.5k / 5k / 10k characters
+python scripts/run_calibration.py            # temperature scaling, ECE, reliability diagrams
+python scripts/run_bias_analysis.py          # E1: length, position (A/B swap) and author-style analysis
+python scripts/run_data_efficiency.py        # E3: learning curves (10/25/50/100 %) and label-noise retraining
+python scripts/run_error_analysis.py --pattern "<prediction-file glob>"   # e.g. lora-*__validation.npz
+python scripts/make_noise_review_sheet.py    # blind manual review sheet (fill reviewer columns, save as CSV UTF-8)
+python scripts/fill_avani_report.py          # builds reports/avani_results.md from the result files
+```
+
+- Outputs: `results/metrics/` (JSON/CSV), `results/figures/`, `results/error_analysis/`.
+- Report: `reports/avani_results.md` (generated from `reports/avani_results_template.md`) and `reports/avani_methods.md`.
+- `scripts/merge_error_summary.py` merges per-run `error_analysis_summary.json` files.
+- All numbers are on the validation partition; the local test partition is not used by these scripts.
 
 ## External resources
 

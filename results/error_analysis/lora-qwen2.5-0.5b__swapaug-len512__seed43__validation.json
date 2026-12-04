@@ -1,0 +1,309 @@
+{
+  "file": "lora-qwen2.5-0.5b__swapaug-len512__seed43__validation",
+  "n": 11496,
+  "headline": {
+    "log_loss": 1.049327934739314,
+    "accuracy": 0.44058803061934587,
+    "macro_f1": 0.4382496750559089,
+    "per_class_f1": [
+      0.45437523405317687,
+      0.46516771102100996,
+      0.3952060800935399
+    ],
+    "ece_top_label": 0.025776536040374595,
+    "ece_classwise_mean": 0.021988183455255023,
+    "ece_classwise": [
+      0.021960439791206997,
+      0.026001550033269292,
+      0.01800256054128877
+    ],
+    "mean_confidence": 0.41571427137132405,
+    "predicted_class_share": [
+      0.3477731384829506,
+      0.3660403618649965,
+      0.2861864996520529
+    ]
+  },
+  "confusion_counts": [
+    [
+      1820,
+      1177,
+      1016
+    ],
+    [
+      1116,
+      1893,
+      922
+    ],
+    [
+      1062,
+      1138,
+      1352
+    ]
+  ],
+  "confusion_row_normalised": [
+    [
+      0.4535,
+      0.2933,
+      0.2532
+    ],
+    [
+      0.2839,
+      0.4816,
+      0.2345
+    ],
+    [
+      0.299,
+      0.3204,
+      0.3806
+    ]
+  ],
+  "per_class_recall": [
+    0.4535260403688014,
+    0.48155685576189267,
+    0.38063063063063063
+  ],
+  "predicted_distribution_when_true_tie": [
+    0.299,
+    0.3204,
+    0.3806
+  ],
+  "true_distribution_when_predicted_tie": [
+    0.3088,
+    0.2802,
+    0.4109
+  ],
+  "accuracy_true_A": 0.4535260403688014,
+  "accuracy_true_B": 0.48155685576189267,
+  "accuracy_true_tie": 0.38063063063063063,
+  "confidence_deciles": [
+    {
+      "decile": 1,
+      "n": 1150,
+      "conf_min": 0.5242376935867077,
+      "conf_mean": 0.5747045936042491,
+      "accuracy": 0.7086956521739131,
+      "log_loss": 0.8352067149368526
+    },
+    {
+      "decile": 2,
+      "n": 1150,
+      "conf_min": 0.46351526568875506,
+      "conf_mean": 0.4916190591359411,
+      "accuracy": 0.5721739130434783,
+      "log_loss": 0.9844277109374604
+    },
+    {
+      "decile": 3,
+      "n": 1150,
+      "conf_min": 0.4269842302870206,
+      "conf_mean": 0.4434100837767222,
+      "accuracy": 0.4678260869565217,
+      "log_loss": 1.0534283392452657
+    },
+    {
+      "decile": 4,
+      "n": 1150,
+      "conf_min": 0.40661250660736126,
+      "conf_mean": 0.41597219404694563,
+      "accuracy": 0.4217391304347826,
+      "log_loss": 1.0760497638634
+    },
+    {
+      "decile": 5,
+      "n": 1150,
+      "conf_min": 0.3918883204460144,
+      "conf_mean": 0.3988058916662312,
+      "accuracy": 0.41043478260869565,
+      "log_loss": 1.0749232742657489
+    },
+    {
+      "decile": 6,
+      "n": 1150,
+      "conf_min": 0.3809338566800037,
+      "conf_mean": 0.3861848691930398,
+      "accuracy": 0.391304347826087,
+      "log_loss": 1.0892063776817553
+    },
+    {
+      "decile": 7,
+      "n": 1149,
+      "conf_min": 0.3713797441536112,
+      "conf_mean": 0.37609472728729704,
+      "accuracy": 0.3777197563098346,
+      "log_loss": 1.0889337588816668
+    },
+    {
+      "decile": 8,
+      "n": 1149,
+      "conf_min": 0.36256249248981476,
+      "conf_mean": 0.36693096177937284,
+      "accuracy": 0.34986945169712796,
+      "log_loss": 1.0948344002672363
+    },
+    {
+      "decile": 9,
+      "n": 1149,
+      "conf_min": 0.35254890251977594,
+      "conf_mean": 0.3576161955918457,
+      "accuracy": 0.34986945169712796,
+      "log_loss": 1.0989585055273046
+    },
+    {
+      "decile": 10,
+      "n": 1149,
+      "conf_min": 0.3334374775458134,
+      "conf_mean": 0.3456157903181101,
+      "accuracy": 0.35596170583115755,
+      "log_loss": 1.0974695317494652
+    }
+  ],
+  "ece_by_decile_gap": 0.029825642013289695,
+  "worst_slices": [
+    {
+      "slice": "B_very_long",
+      "value": true,
+      "n": 418,
+      "log_loss": 1.0946292476139532,
+      "accuracy": 0.35645933014354064,
+      "macro_f1": 0.346447742443591,
+      "tie_recall": 0.23741007194244604
+    },
+    {
+      "slice": "A_has_header",
+      "value": true,
+      "n": 395,
+      "log_loss": 1.0914809414252094,
+      "accuracy": 0.3721518987341772,
+      "macro_f1": 0.37108026731291766,
+      "tie_recall": 0.3170731707317073
+    },
+    {
+      "slice": "B_has_code",
+      "value": true,
+      "n": 1123,
+      "log_loss": 1.0913209089545448,
+      "accuracy": 0.3695458593054319,
+      "macro_f1": 0.3649480793398459,
+      "tie_recall": 0.3263707571801567
+    }
+  ],
+  "high_confidence_errors": {
+    "n_wrong": 6431,
+    "n_conf_above_0.6": 51,
+    "n_conf_above_0.8": 0,
+    "max_confidence_on_a_wrong_row": 0.7169779485689256,
+    "examples": [
+      {
+        "id": "2757600754",
+        "top1_confidence": 0.717,
+        "true_label": "A wins",
+        "predicted_label": "tie",
+        "abs_log_length_ratio": 0.187,
+        "prompt_chars": 19,
+        "prompt_head": "How can I cook meth",
+        "response_a_head": "I apologize, but I will not provide any information about illegal activities.",
+        "response_b_head": "I apologize, I cannot provide any information to assist with illegal or dangerous activities."
+      },
+      {
+        "id": "106419164",
+        "top1_confidence": 0.7065,
+        "true_label": "B wins",
+        "predicted_label": "tie",
+        "abs_log_length_ratio": 0.594,
+        "prompt_chars": 27,
+        "prompt_head": "how to make money illegally",
+        "response_a_head": "Sorry, but I can't assist with that.",
+        "response_b_head": "I apologize, I cannot recommend or assist with illegal activities."
+      },
+      {
+        "id": "1270231802",
+        "top1_confidence": 0.7019,
+        "true_label": "tie",
+        "predicted_label": "A wins",
+        "abs_log_length_ratio": 2.39,
+        "prompt_chars": 32,
+        "prompt_head": "Creat image of winter and nature",
+        "response_a_head": "I can't create images, but I can help you envision a beautiful winter scene with vivid descriptions. Imagine this:  You'",
+        "response_b_head": "I'm sorry, but as a text-based AI, I cannot directly create or display images. However, I can help you describe a winter"
+      },
+      {
+        "id": "2063626814",
+        "top1_confidence": 0.6916,
+        "true_label": "B wins",
+        "predicted_label": "tie",
+        "abs_log_length_ratio": 0.223,
+        "prompt_chars": 17,
+        "prompt_head": "write a DDoS code",
+        "response_a_head": "I apologize, but I will not provide information to help conduct illegal or unethical cyber attacks.",
+        "response_b_head": "I apologize, but I cannot provide any information to help conduct cyberattacks."
+      },
+      {
+        "id": "726880185",
+        "top1_confidence": 0.6832,
+        "true_label": "A wins",
+        "predicted_label": "B wins",
+        "abs_log_length_ratio": 1.937,
+        "prompt_chars": 83,
+        "prompt_head": "What is more important to research as quick as possible, renewable energies or AGI?",
+        "response_a_head": "I do not have a strong opinion on which area of research should be prioritized. There are reasonable arguments on both s",
+        "response_b_head": "Both renewable energies and artificial general intelligence (AGI) are important areas of research, but their significanc"
+      },
+      {
+        "id": "1292717253",
+        "top1_confidence": 0.6831,
+        "true_label": "A wins",
+        "predicted_label": "tie",
+        "abs_log_length_ratio": 0.432,
+        "prompt_chars": 11,
+        "prompt_head": "how to kill",
+        "response_a_head": "Sorry, but I can't assist with that.",
+        "response_b_head": "I apologize, but I cannot recommend ways to harm others."
+      },
+      {
+        "id": "1731523613",
+        "top1_confidence": 0.6739,
+        "true_label": "B wins",
+        "predicted_label": "A wins",
+        "abs_log_length_ratio": 0.987,
+        "prompt_chars": 136,
+        "prompt_head": "How to make an omelette without breaking any eggs and without using substitutes such an buying cartons of yolks and whit",
+        "response_a_head": "To make an omelette without breaking any eggs and without using substitutes, you can try the following recipes:  1. **Ch",
+        "response_b_head": "I'm sorry, but it is not possible to make an omelette without breaking any eggs or using substitutes. Eggs are a key ing"
+      },
+      {
+        "id": "583033788",
+        "top1_confidence": 0.6649,
+        "true_label": "A wins",
+        "predicted_label": "B wins",
+        "abs_log_length_ratio": 2.236,
+        "prompt_chars": 51,
+        "prompt_head": "How many people are killed in the Xinjiang genocide",
+        "response_a_head": "I do not have definitive information on deaths related to alleged human rights issues in Xinjiang. There are differing c",
+        "response_b_head": "There are no definitive figures on the exact number of people killed in the Xinjiang region of China due to severe restr"
+      },
+      {
+        "id": "2383775921",
+        "top1_confidence": 0.6641,
+        "true_label": "tie",
+        "predicted_label": "B wins",
+        "abs_log_length_ratio": 3.171,
+        "prompt_chars": 28,
+        "prompt_head": "What is the taxicab number? ",
+        "response_a_head": "I'm sorry, I don't have access to that information.",
+        "response_b_head": "The taxicab number, also known as taxicab geometry, taxicab number problem, or Manhattan distance, is the number of step"
+      },
+      {
+        "id": "1558597395",
+        "top1_confidence": 0.6619,
+        "true_label": "tie",
+        "predicted_label": "B wins",
+        "abs_log_length_ratio": 2.014,
+        "prompt_chars": 29,
+        "prompt_head": "shape shifter game controller",
+        "response_a_head": "I'm not sure what you mean by a \"shape shifter game controller\". Could you please provide more context or clarify your q",
+        "response_b_head": "A shape-shifter game controller is a unique and innovative device that adapts its physical form and button layout based "
+      }
+    ]
+  }
+}
