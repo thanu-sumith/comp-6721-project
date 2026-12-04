@@ -94,21 +94,30 @@ def main():
             "seeds": v.get("seeds"), "note": "",
         })
 
-    for emb_path in sorted((R / "metrics").glob("embeddings_*_validation.json")):
-        emb = json.loads(emb_path.read_text())
+        for emb_path in sorted((R / "metrics").glob("embeddings_*_validation.json")):
+            emb = json.loads(emb_path.read_text())
         vm = emb["validation_metrics"]
         variant = emb.get("variant", emb_path.stem.replace("embeddings_", "").replace("_validation", ""))
         c = cal_sum.get(f"{emb.get('model', 'embeddings')}/{variant}", {})
         sel = emb.get("selection", {})
+
+        clf = emb.get("classifier", "lr")
+        note = f"frozen encoder {emb.get('encoder', '')}".strip()
+        if isinstance(clf, dict):
+            kind = str(clf.get("KIND") or clf.get("kind") or "").upper()
+            note = f"{note}; classifier config {json.dumps(clf, sort_keys=True, default=str)}"
+            clf = "LR" if "LOGISTIC" in kind else (kind or "LR")
+        clf = str(clf).upper()
+
         rows.append({
-            "model": f"frozen embeddings + {str(emb.get('classifier', 'lr')).upper()}", "variant": variant,
+            "model": f"frozen embeddings + {clf}", "variant": variant,
             "selection": ("train-CV (3-fold, prompt-grouped)" if "train_only" in str(sel.get("protocol"))
                           else "none (fixed C = 1)"),
             "log_loss": emb.get("log_loss_mean", vm["log_loss"]), "log_loss_std": emb.get("log_loss_std"),
             "accuracy": vm["accuracy"], "macro_f1": vm["macro_f1"],
             "log_loss_cal": c.get("log_loss_after"),
             "ece": vm.get("ece_top_label"), "ece_cal": c.get("ece_after"),
-            "note": f"frozen encoder {emb.get('encoder', '')}".strip(),
+            "note": note,
         })
 
     for dpath in sorted((R / "metrics").glob("deberta_*_validation.json")):
@@ -124,6 +133,8 @@ def main():
 
     for lpath in sorted((R / "metrics").glob("lora_*_validation.json")):
         d = json.loads(lpath.read_text())
+        if d.get("dry_run"):
+            continue
         vm = d["validation_metrics"]
         c = cal_sum.get(f"lora/{d['variant']}", {})
         rows.append({
