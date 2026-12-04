@@ -17,7 +17,7 @@ Truncation-length ablation (swap-aug, 3 seeds each): 256 tokens 1.0778 ± 0.0029
 
 ## 3. Interpretation paragraph (add to Section 3)
 
-The LoRA models learn a small amount of signal. The best configuration (1024 tokens) improves on the class prior by 0.055 log loss (5.0%), against 0.081 (7.4%) for gradient boosting. Swap augmentation lowered log loss by 0.0086 (95% interval 0.0064 to 0.0107, three seeds), and longer input helped in every seed (256 → 512 → 1024 tokens: 1.0778, 1.0592, 1.0421). Even so, no LoRA run beats the numeric-feature baselines (1.0158 for gradient boosting, 1.0351 for logistic regression); the 1024-token model does beat TF-IDF (1.0469), tuned MiniLM (1.0757) and DeBERTa-v3-xsmall (1.0777). The swap-averaged models still change their predicted class on 47–60% of pairs when A and B are exchanged, so position sensitivity remains. We cannot say whether the gap to the feature baselines closes at the proposed scale.
+The LoRA models learn a small amount of signal. The best configuration (1024 tokens) improves on the class prior by 0.055 log loss (5.0%), against 0.081 (7.4%) for gradient boosting. Swap augmentation lowered log loss by 0.0086 (95% interval 0.0064 to 0.0107, three seeds), and longer input helped in every seed (256 → 512 → 1024 tokens: 1.0778, 1.0592, 1.0421). Even so, no LoRA run beats the numeric-feature baselines (1.0158 for gradient boosting, 1.0351 for logistic regression); the 1024-token model does beat TF-IDF (1.0469), tuned MiniLM (1.0757) and the first DeBERTa-v3-xsmall run (1.0777), but not the reworked pairwise DeBERTa (about 1.003, two seeds, from Sumith's `deberta-pairwise` branch; confirm figures once merged). Adding LoRA to the team's cross-fitted DeBERTa + stacked blend received zero weight. The swap-averaged models still change their predicted class on 47–60% of pairs when A and B are exchanged, so position sensitivity remains. We cannot say whether the gap to the feature baselines closes at the proposed scale.
 
 ## 4. Updates to the "Incomplete" bullet and the plan table
 
@@ -46,7 +46,7 @@ The LoRA models learn a small amount of signal. The best configuration (1024 tok
 * Swap augmentation: gain 0.0086, interval excludes zero. Longer input helped in every seed.
 
 **Slide C. Honest takeaway**
-* LoRA at this scale learns some signal and beats TF-IDF, MiniLM and DeBERTa, but not the numeric-feature baselines.
+* LoRA at this scale learns some signal and beats TF-IDF, MiniLM and the first DeBERTa run, but not the numeric-feature baselines or the reworked pairwise DeBERTa, and it gets zero weight in the final blend.
 * Position sensitivity remains (flip rate 0.47–0.60).
 * Next: QLoRA and a 1–2B model on a larger GPU.
 
