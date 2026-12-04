@@ -2,6 +2,20 @@
 
 Predict human preferences between two chatbot responses: **A wins**, **B wins**, or **tie**. Inputs are the prompt and both responses. The primary metric is multiclass log loss; secondary metrics are accuracy and macro F1.
 
+## Final results
+
+The final model averages the **latest order-symmetric DeBERTa and stacked feature ensemble** with fixed **0.5/0.5** weights. The held-out score uses temperature **0.9452**, fitted on validation.
+
+| Evaluation | Rows | Log loss ↓ | Accuracy | Macro F1 |
+|---|---:|---:|---:|---:|
+| Cross-fitted validation | 11,496 | 0.9878 | 51.12% | 0.5018 |
+| Held-out local test (scored once) | 11,494 | 0.9958 [95% CI 0.9867, 1.0045] | 50.14% | 0.4928 |
+| Test sensitivity check, excluding 49 response-text overlaps | 11,445 | 0.9975 | 50.05% | — |
+
+Held-out F1 for A / B / tie was **0.538 / 0.537 / 0.403**. The first DeBERTa reached **1.0777 log loss and 39.34% accuracy** on validation. The latest DeBERTa alone reached **1.0010 and 50.32%**.
+
+[Final report (Markdown)](reports/final_report.md) · [Final report (PDF)](reports/final_report.pdf) · [Saved held-out results](results/metrics/local_test_final_blend.json)
+
 ## Reproduce everything (run from the repository root)
 
 ```bash
@@ -105,7 +119,7 @@ The first training-only tuning run selected **C=0.001**. Validation accuracy is
 **43.7196%**, raw log loss is **1.075742**, and cross-fitted calibrated log loss is
 **1.060152**. See [the tuning report](reports/embedding_tuning.md) for comparison
 with the original experiment, CV scores and limitations. The team's numerical
-baseline remains stronger; the final local test remains unscored.
+baseline remains stronger than tuned MiniLM on validation.
 
 The tuning experiment reuses the original document cache in read-only mode. It
 does not load MiniLM, download weights or encode new text. The original dataset,
@@ -148,8 +162,7 @@ python scripts/check_deberta_swap.py --device mps --run results/reproduce_debert
 ```
 
 See [the experiment report](reports/deberta_training.md) for results, preflight
-checks, checkpoint recovery and output formats. The final local test set
-remains unscored.
+checks, checkpoint recovery and output formats. These original runs report validation performance.
 
 ## Order-symmetric DeBERTa (Sumith)
 
