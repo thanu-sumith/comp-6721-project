@@ -7,10 +7,14 @@ Classical models: re-select C by train-only grouped CV, fit on TRAIN, score the 
 Optional temperature: --temperature T applies a scalar fitted on VALIDATION (see
 results/metrics/calibration_study.json, key `temperature_full_validation`). Never fit it on test.
 External predictions (e.g. DeBERTa): --npz path/to/test_probs.npz (keys ids, probs, y).
+Blend of external predictions: give several --npz files and --weights fixed in advance
+(a prior, not tuned on validation); the weighted average is scored once, as one model.
 
 Usage
   python scripts/run_local_test.py --model numeric_hgb --variant swapaug --temperature 0.915
   python scripts/run_local_test.py --npz results/predictions/deberta__swapaug__seed42__test.npz --name deberta
+  python scripts/run_local_test.py --npz deberta_test.npz stacked_test.npz --weights 0.5 0.5 \
+      --temperature 0.9452 --name final_blend
 Output: results/metrics/local_test_<name>.json
 """
 import argparse
@@ -38,14 +42,25 @@ def main():
     ap.add_argument("--model", choices=KINDS, default=None)
     ap.add_argument("--variant", choices=["plain", "swapaug"], default="swapaug")
     ap.add_argument("--seed", type=int, default=42)
-    ap.add_argument("--npz", default=None, help="Pre-computed test probabilities (keys ids, probs, y).")
+    ap.add_argument("--npz", nargs="+", default=None,
+                    help="Pre-computed test probabilities (keys ids, probs, y). Several files = a blend.")
+    ap.add_argument("--weights", nargs="+", type=float, default=None,
+                    help="Fixed blend weights, one per --npz file (required for a blend; must sum to 1).")
     ap.add_argument("--name", default=None)
     ap.add_argument("--temperature", type=float, default=None)
     ap.add_argument("--force", action="store_true")
     args = ap.parse_args()
     if bool(args.model) == bool(args.npz):
         raise SystemExit("Give exactly one of --model or --npz.")
-    name = args.name or (f"{args.model}__{args.variant}" if args.model else Path(args.npz).stem)
+    if args.npz and len(args.npz) > 1:
+        if not args.weights or len(args.weights) != len(args.npz) or abs(sum(args.weights) - 1) > 1e-9 \
+                or min(args.weights) < 0:
+            raise SystemExit("A blend needs one non-negative --weights value per --npz file, summing to 1.")
+        if not args.name:
+            raise SystemExit("Give --name for a blend.")
+    elif args.weights:
+        raise SystemExit("--weights is only for a blend of several --npz files.")
+    name = args.name or (f"{args.model}__{args.variant}" if args.model else Path(args.npz[0]).stem)
     results = Path(args.results)
     out_path = results / "metrics" / f"local_test_{name}.json"
     if out_path.exists() and not args.force:
@@ -60,12 +75,22 @@ def main():
     y_te = y[te]
 
     if args.npz:
-        ids, p, y_ext = load_predictions(args.npz)
         order = {i: k for k, i in enumerate(df.id.astype(str).to_numpy()[te])}
-        if set(ids) != set(order):
-            raise SystemExit("Test ids in the npz do not match the saved local test partition.")
-        p = p[np.argsort([order[i] for i in ids])]
-        selection = {"protocol": "external predictions"}
+        parts = []
+        for path in args.npz:
+            ids, q, y_ext = load_predictions(path)
+            ids = np.asarray(ids).astype(str)
+            if len(ids) != len(order) or set(ids) != set(order):
+                raise SystemExit(f"{path}: test ids do not match the saved local test partition.")
+            idx = np.argsort([order[i] for i in ids])
+            if not np.array_equal(np.asarray(y_ext)[idx], y_te):
+                raise SystemExit(f"{path}: labels do not match the saved local test partition.")
+            parts.append(q[idx])
+        weights = args.weights or [1.0]
+        p = sum(w * q for w, q in zip(weights, parts))
+        p = p / p.sum(1, keepdims=True)
+        selection = {"protocol": "external predictions" if len(parts) == 1 else "fixed-weight blend of external predictions",
+                     "files": [str(x) for x in args.npz], "weights": weights}
     else:
         kind, swap = args.model, args.variant == "swapaug"
         feats = numeric_features(df, fingerprint, args.cache) if kind.startswith("numeric") else build_tfidf(df, tr)

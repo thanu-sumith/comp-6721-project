@@ -12,7 +12,7 @@ Tests (same fixed random subset of validation rows for every model):
   shuffle_words   word order scrambled inside each answer
   identical       answer B replaced by a copy of answer A (ideal: tie, P(A) = P(B))
 
-    python scripts/behaviour_tests.py --run results/deberta_pairwise --tag seed42
+    python scripts/behaviour_tests.py --run results/deberta_pairwise --tag deberta_pairwise
 """
 import argparse
 import json

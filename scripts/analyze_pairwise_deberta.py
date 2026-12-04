@@ -21,7 +21,7 @@ from src.features import RESPONSE_FEATURES
 from src.metrics import summarize
 
 R = ROOT / "results"
-MAIN = R / "deberta_pairwise/predictions/deberta__siamese_len512__seed42__validation.npz"
+MAIN = R / "deberta_pairwise/predictions/deberta__siamese_len512__seed43__validation.npz"
 STACKED = R / "pairwise_comparison/predictions/pairwise__stacked__seed42__validation.npz"
 CLASSES = ["A wins", "B wins", "tie"]
 

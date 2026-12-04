@@ -3,8 +3,11 @@
 Validation rows are split into prompt-grouped folds. For each fold, blend
 weights (grid over the simplex) and a temperature are fitted on the OTHER folds
 and applied to the held-out fold, so every reported number is scored on rows
-its weights never saw. Weights refitted on all validation rows are also saved:
-those are the ones to apply once to the local test partition.
+its weights never saw. Weights refitted on all validation rows are also saved.
+
+The final model uses FIXED weights chosen as a prior before scoring (equal weights for
+DeBERTa and the stacked ensemble); only its temperature is fitted, and it is cross-fitted
+too. The tuned-weight candidates are reported for comparison only.
 
     python scripts/crossfit_blend.py
 """
@@ -26,7 +29,7 @@ from src.metrics import normalize, summarize
 
 P = ROOT / "results"
 SOURCES = {
-    "deberta_pairwise": [P / "deberta_pairwise/predictions/deberta__siamese_len512__seed42__validation.npz"],
+    "deberta_pairwise": [P / "deberta_pairwise/predictions/deberta__siamese_len512__seed43__validation.npz"],
     "stacked": [P / "pairwise_comparison/predictions/pairwise__stacked__seed42__validation.npz"],
     "lora_swapaug512": [P / f"predictions/lora-qwen2.5-0.5b__swapaug-len512__seed{s}__validation.npz" for s in (42, 43, 44)],
     "deberta_first_run": [P / "deberta_v3_xsmall/predictions/deberta__v3xsmall_len256__seed42__validation.npz"],
@@ -36,7 +39,9 @@ CANDIDATES = {
     "stacked": ["stacked"],
     "deberta_pairwise+stacked": ["deberta_pairwise", "stacked"],
     "deberta_pairwise+stacked+lora": ["deberta_pairwise", "stacked", "lora_swapaug512"],
+    "final_blend_fixed_0.5": ["deberta_pairwise", "stacked"],
 }
+FIXED_WEIGHTS = {"final_blend_fixed_0.5": [0.5, 0.5]}  # a prior, never tuned on validation
 
 
 def nll(y, p):
@@ -48,10 +53,13 @@ def simplex(k, step):
     return [np.array(c) / n for c in itertools.product(range(n + 1), repeat=k) if sum(c) == n]
 
 
-def fit(y, probs, step):
-    """Best simplex weights, then a temperature, on the rows given."""
-    grid = simplex(len(probs), step)
-    w = min(grid, key=lambda w: nll(y, normalize(sum(wi * p for wi, p in zip(w, probs)))))
+def fit(y, probs, step, fixed=None):
+    """Best simplex weights (or the fixed ones), then a temperature, on the rows given."""
+    if fixed is not None:
+        w = np.asarray(fixed, dtype=float)
+    else:
+        grid = simplex(len(probs), step)
+        w = min(grid, key=lambda w: nll(y, normalize(sum(wi * p for wi, p in zip(w, probs)))))
     T = fit_temperature(y, normalize(sum(wi * p for wi, p in zip(w, probs))))
     return w, T
 
@@ -88,10 +96,10 @@ def main():
         probs = [loaded[m] for m in members]
         out, fold_fits = np.zeros((len(y), 3)), []
         for fit_idx, held in folds:
-            w, T = fit(y[fit_idx], [p[fit_idx] for p in probs], args.step)
+            w, T = fit(y[fit_idx], [p[fit_idx] for p in probs], args.step, FIXED_WEIGHTS.get(cand))
             out[held] = apply(w, T, [p[held] for p in probs])
             fold_fits.append({"weights": dict(zip(members, w.round(3).tolist())), "temperature": round(T, 4)})
-        w_all, T_all = fit(y, probs, args.step)
+        w_all, T_all = fit(y, probs, args.step, FIXED_WEIGHTS.get(cand))
         crossfit_probs[cand] = out
         m = summarize(y, out)
         report["candidates"][cand] = {
@@ -113,7 +121,9 @@ def main():
             "mean_log_loss_difference": float(d.mean()),
             "ci95": [float(np.percentile(boot, 2.5)), float(np.percentile(boot, 97.5))]}
     best = min(report["candidates"], key=lambda c: report["candidates"][c]["crossfit"]["log_loss"])
-    report["selected_by_crossfit_log_loss"] = best
+    report["lowest_crossfit_log_loss"] = best
+    report["final_model"] = {"candidate": "final_blend_fixed_0.5", "weights_fixed_a_priori": FIXED_WEIGHTS["final_blend_fixed_0.5"],
+                             "temperature_for_test": report["candidates"]["final_blend_fixed_0.5"]["final_weights_all_validation"]["temperature"]}
     report["first_deberta_run_raw"] = {k: summarize(y, loaded["deberta_first_run"])[k] for k in ["log_loss", "accuracy", "macro_f1"]}
     write_json(args.out, report)
     for cand, r in report["candidates"].items():
@@ -121,7 +131,7 @@ def main():
         print(f"{cand:32s} log loss {c['log_loss']:.4f}  acc {c['accuracy']:.4f}  F1 {c['macro_f1']:.4f}  "
               f"vs DeBERTa {v['mean_log_loss_difference']:+.4f} [{v['ci95'][0]:+.4f},{v['ci95'][1]:+.4f}]  "
               f"final w {r['final_weights_all_validation']}")
-    print("selected:", best, "->", args.out.relative_to(ROOT))
+    print("final model:", report["final_model"], "->", args.out)
 
 
 if __name__ == "__main__":

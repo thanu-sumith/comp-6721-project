@@ -1,5 +1,5 @@
 {
-  "run": "/kaggle/working/project/runs/deberta_pairwise_seed43",
+  "run": "results/deberta_pairwise",
   "features": true,
   "rows": 11496,
   "subset": "fixed random validation subset, numpy seed 0",

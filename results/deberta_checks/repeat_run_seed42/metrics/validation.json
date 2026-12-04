@@ -8,10 +8,10 @@
     "manifest.json": "8d85cde8ca34152f77efcde04f2fe5657f23b1d01f96f23db2dd697472ebeb4e",
     "split_ids.csv": "18a431514a6c90aed4b8a60ae408ee47df9a93d317f6e14de937f9ba208d4548"
   },
-  "seed": 43,
+  "seed": 42,
   "epochs": 2,
-  "batch_size": 4,
-  "accumulation": 4,
+  "batch_size": 2,
+  "accumulation": 8,
   "max_length_per_side": 512,
   "prompt_cap": 96,
   "encoder_lr": 3e-05,
@@ -30,89 +30,89 @@
     "B wins",
     "tie"
   ],
-  "device": "cuda",
-  "precision": "amp_fp16",
+  "device": "mps",
+  "precision": "float32",
   "source_sha256": {
     "src/pairwise_deberta.py": "6368a3cf08a0dcc78cafa23518dfaba525e3b2ce46df12a3432c02951deea73a",
-    "scripts/train_pairwise_deberta.py": "0874d7a18642e4e23e5e84f496effbea7d866ad509e077d0baf351ccfc3e8607"
+    "scripts/train_pairwise_deberta.py": "8b562d5a02183692300ec2ed67f0c71e95eb55cf057e9a0b2283eadad5c40c38"
   },
   "versions": {
-    "torch": "2.11.0+cu130",
-    "transformers": "5.20.2",
-    "numpy": "2.1.3",
-    "pandas": "2.3.3",
-    "sentencepiece": "0.2.2"
+    "torch": "2.15.0",
+    "transformers": "5.22.2",
+    "numpy": "2.4.6",
+    "pandas": "3.1.1",
+    "sentencepiece": "0.2.3"
   },
   "status": "complete",
   "updates": 4312,
   "parameters": 71487234,
   "validation_metrics": {
-    "log_loss": 1.0010199872767616,
-    "accuracy": 0.5032185107863605,
-    "macro_f1": 0.49373988868234414,
+    "log_loss": 1.0049479818901499,
+    "accuracy": 0.500347947112039,
+    "macro_f1": 0.49561793777930924,
     "per_class_f1": [
-      0.541234684260132,
-      0.5431003476801343,
-      0.39688463410676617
+      0.5311812179016875,
+      0.5320583547872992,
+      0.423614240648941
     ],
-    "ece_top_label": 0.022467084394134005,
-    "ece_classwise_mean": 0.02009943695415121,
+    "ece_top_label": 0.032505049678513864,
+    "ece_classwise_mean": 0.028918094160528585,
     "ece_classwise": [
-      0.024544897567997062,
-      0.020914829665010213,
-      0.014838583629446364
+      0.034362958392325345,
+      0.029340618164255605,
+      0.02305070592500482
     ],
-    "mean_confidence": 0.5256855951804944,
+    "mean_confidence": 0.5328529967905529,
     "predicted_class_share": [
-      0.3892658315935978,
-      0.3836116910229645,
-      0.22712247738343772
+      0.3622999304105776,
+      0.3676061238691719,
+      0.27009394572025053
     ],
     "log_loss_ci95": [
-      0.9918260639123025,
-      1.0105100976536225
+      0.9939501598878588,
+      1.0161455182174268
     ]
   },
   "validation_metrics_crossfit_temperature": {
-    "log_loss": 0.9982681676184868,
-    "accuracy": 0.5032185107863605,
-    "macro_f1": 0.49373988868234414,
+    "log_loss": 0.9994098424153406,
+    "accuracy": 0.500347947112039,
+    "macro_f1": 0.49561793777930924,
     "per_class_f1": [
-      0.541234684260132,
-      0.5431003476801343,
-      0.39688463410676617
+      0.5311812179016875,
+      0.5320583547872992,
+      0.423614240648941
     ],
-    "ece_top_label": 0.008510687574235487,
-    "ece_classwise_mean": 0.013784726540963776,
+    "ece_top_label": 0.015777250940404188,
+    "ece_classwise_mean": 0.02033554311563273,
     "ece_classwise": [
-      0.013402971914213566,
-      0.009460589165252128,
-      0.018490618543425628
+      0.019923043893656244,
+      0.014417296285998998,
+      0.026666289167242944
     ],
-    "mean_confidence": 0.49847443732611985,
+    "mean_confidence": 0.4951723769741342,
     "predicted_class_share": [
-      0.3892658315935978,
-      0.3836116910229645,
-      0.22712247738343772
+      0.3622999304105776,
+      0.3676061238691719,
+      0.27009394572025053
     ],
     "temperatures": [
-      1.2082506021047181,
-      1.1707439747677848
+      1.2576425992475448,
+      1.2881941607265264
     ]
   },
   "order_check": {
-    "max_abs_prob_diff_after_swap": 3.101544621131325e-08,
+    "max_abs_prob_diff_after_swap": 0.0,
     "top_label_agreement_after_swap": 1.0
   },
-  "predictions": "predictions/deberta__siamese_len512__seed43__validation.npz",
+  "predictions": "predictions/deberta__siamese_len512__seed42__validation.npz",
   "token_cache": "siamese_0fcf6715688708c1c37c08ffde468bb65e77980450e908ad9dd24d33244efc84.npz",
   "truncated_fields": [
     4785,
     7565,
     7614
   ],
-  "elapsed_seconds": 3272.047579736,
+  "elapsed_seconds": 29818.204630166,
   "local_test_scored": false,
   "selection": "fixed_epoch_budget_no_validation_epoch_selection",
-  "python": "3.13.16"
+  "python": "3.11.4"
 }

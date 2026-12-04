@@ -157,21 +157,22 @@ The redesigned DeBERTa reads `prompt + answer A` and `prompt + answer B` through
 shared encoder (512 tokens per side) and compares them with a head that is exactly
 symmetric in A and B, so it cannot prefer an answer because of its position.
 
-| Run | Log loss | Calibrated | Accuracy |
+| Model | Log loss | Calibrated | Accuracy |
 |---|---:|---:|---:|
-| First DeBERTa (for comparison) | 1.0777 | 1.0765 | 39.34% |
-| Order-symmetric, seed 42 (Mac) | 1.0049 | 0.9994 | 50.03% |
-| Order-symmetric, seed 43 (Kaggle) | 1.0010 | 0.9983 | 50.32% |
-| Order-symmetric, text only, seed 42 (Kaggle) | 1.0066 | 1.0023 | 49.58% |
-| + stacked feature ensemble, 0.5/0.5 (cross-fitted) | — | 0.9883 | 50.59% |
+| First DeBERTa | 1.0777 | 1.0765 | 39.34% |
+| **Latest DeBERTa (order-symmetric)** | **1.0010** | **0.9983** | **50.32%** |
+| **Final model:** latest DeBERTa + stacked feature ensemble, fixed 0.5/0.5 | — | 0.9878 | 51.12% |
+
+Tests on the first model (position bias, swap audit) led to the latest design. The latest model was
+checked with a repeat run (seed 42, Mac: 1.0049) and a text-only run (1.0066); their results are in
+`results/deberta_checks/`, and all behaviour-test results are in `results/behaviour_tests/`.
 
 ```bash
 python -m unittest tests/test_pairwise_deberta.py -v
-python scripts/train_pairwise_deberta.py --device mps --results results/deberta_pairwise   # ~8 h on an M1 Pro
-python scripts/train_pairwise_deberta.py --device cuda --fp16 --batch-size 4 --accumulation 4 --seed 43 --results results/deberta_pairwise_seed43   # ~50 min on a T4
+python scripts/train_pairwise_deberta.py --device cuda --fp16 --batch-size 4 --accumulation 4 --seed 43 --results results/deberta_pairwise   # ~55 min on a T4 (~8 h on an M1 Pro with --device mps)
 python scripts/crossfit_blend.py
 python scripts/analyze_pairwise_deberta.py
-python scripts/behaviour_tests.py --run results/deberta_pairwise --tag seed42 --rows 11496
+python scripts/behaviour_tests.py --run results/deberta_pairwise --tag deberta_pairwise --rows 11496 --device cuda
 ```
 
 The Kaggle runs use `kaggle/` (see `kaggle/README.md`). Details:

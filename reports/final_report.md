@@ -6,7 +6,7 @@
 
 ## Abstract
 
-Given a prompt and two chatbot responses, we predict the probabilities of three human judgments: A wins, B wins, or tie. We compared class priors, numerical and TF-IDF baselines, frozen MiniLM embeddings, full DeBERTa fine-tuning, and Qwen LoRA. All reported headline results use the same 11,496 validation examples from a fixed prompt-grouped split of 57,477 labeled comparisons. Swap-augmented numerical gradient boosting gave the best validation result, with **1.01584 raw log loss, 48.48% accuracy, and 0.4750 macro F1**. The strongest Qwen LoRA configuration (1,024 tokens, three seeds) reached 1.0421 ± 0.0049 raw log loss. Our first DeBERTa model strongly favored the first displayed answer. A redesigned order-symmetric DeBERTa, which reads the prompt with each answer through a shared encoder, removed that bias exactly and became the best single model: **1.0030 ± 0.0028 raw log loss and 50.18% accuracy** over two seeds. A cross-fitted blend with the stacked feature ensemble reached **0.9883 log loss and 50.59% accuracy**. Controlled input-change tests show that it reads meaning rather than word counts, is not fooled by padding, and recognises ties, but uses the prompt only weakly. Final local-test performance and a Kaggle leaderboard score remain pending.
+Given a prompt and two chatbot responses, we predict the probabilities of three human judgments: A wins, B wins, or tie. We compared class priors, numerical and TF-IDF baselines, frozen MiniLM embeddings, full DeBERTa fine-tuning, and Qwen LoRA. All reported headline results use the same 11,496 validation examples from a fixed prompt-grouped split of 57,477 labeled comparisons. Swap-augmented numerical gradient boosting gave the best validation result, with **1.01584 raw log loss, 48.48% accuracy, and 0.4750 macro F1**. The strongest Qwen LoRA configuration (1,024 tokens, three seeds) reached 1.0421 ± 0.0049 raw log loss. Our first DeBERTa model strongly favored the first displayed answer. Guided by those tests, we fine-tuned an order-symmetric DeBERTa that reads the prompt with each answer through a shared encoder. It removed the bias exactly and became the best single model: **1.0010 raw log loss and 50.32% accuracy**, against 1.0777 and 39.34% for the first DeBERTa. A cross-fitted blend with the stacked feature ensemble with fixed equal weights reached **0.9878 log loss and 51.12% accuracy**. Controlled input-change tests show that it reads meaning rather than word counts, is not fooled by padding, and recognises ties, but uses the prompt only weakly. Final local-test performance and a Kaggle leaderboard score remain pending.
 
 ## 1. Problem and research questions
 
@@ -72,7 +72,7 @@ We trained all encoder weights and a new three-class head for two fixed epochs o
 
 The redesigned model encodes `[CLS] prompt [SEP] answer [SEP]` once for answer A and once for answer B with the same DeBERTa-v3-xsmall encoder. Each side gets up to 512 tokens, the prompt up to 96. Each side is mean-pooled and joined with a small projection of 16 standardised per-answer features and 3 shared features from `src/features.py`. The win score for A is a function of (A, B); the win score for B is the same function applied to (B, A); the tie score uses only order-free combinations (sum, absolute difference, product). Swapping A and B therefore swaps the two win probabilities exactly.
 
-Training used all 34,487 training rows for two fixed epochs (4,312 updates of 16 pairs), AdamW with layer-wise learning-rate decay (encoder 3e-5, decay 0.9 per layer, head 5e-4) and a cosine schedule with 6% warm-up. Length-grouped batches reduced padding. No hyperparameter was selected on validation, and validation was scored once per run. Seed 42 ran in float32 on the Mac GPU (8.3 h). Seed 43, and a text-only ablation without the hand-crafted features, ran with mixed precision on Kaggle T4 GPUs (about 50 min each). Temperature scaling and blend weights were cross-fitted over prompt-grouped validation folds. See the [order-symmetric DeBERTa report](deberta_pairwise.md).
+Training used all 34,487 training rows for two fixed epochs (4,312 updates of 16 pairs), AdamW with layer-wise learning-rate decay (encoder 3e-5, decay 0.9 per layer, head 5e-4) and a cosine schedule with 6% warm-up. Length-grouped batches reduced padding. No hyperparameter was selected on validation, and validation was scored once per run. The latest model was fine-tuned with mixed precision on a Kaggle T4 GPU (seed 43, 55 min). Two checks used the same settings: a repeat run in float32 on the Mac GPU (seed 42, 8.3 h, 1.0049 log loss) and a text-only run without the hand-crafted features (1.0066, not significantly different). Temperature scaling and blend weights were cross-fitted over prompt-grouped validation folds. See the [order-symmetric DeBERTa report](deberta_pairwise.md).
 
 ### Qwen LoRA fine-tuning
 
@@ -97,9 +97,8 @@ All rows use the original shared validation set. Where three seeds were run, the
 | MiniLM + LR, tuned C | 1 | 1.07574 | 1.06015 | 43.72% | 0.4349 |
 | DeBERTa, original order | 1 | 1.07765 | 1.07648 | 39.34% | 0.3077 |
 | DeBERTa, both orders averaged | 1 | 1.07770 | — | 42.50% | 0.4248 |
-| **Order-symmetric DeBERTa** | **2** | **1.00298** | **0.99884** | **50.18%** | **0.4947** |
-| Order-symmetric DeBERTa, text only | 1 | 1.00662 | 1.00234 | 49.58% | 0.4902 |
-| **Order-symmetric DeBERTa + stacked features, 0.5/0.5 blend** | 1 | — | **0.98830** | **50.59%** | **0.4987** |
+| **Latest DeBERTa (order-symmetric)** | **1** | **1.00102** | **0.99827** | **50.32%** | **0.4937** |
+| **Final model: latest DeBERTa + stacked features, fixed 0.5/0.5 blend** | 1 | — | **0.98782** | **51.12%** | **0.5018** |
 | Qwen LoRA, plain, 512 tokens | 3 | 1.06780 | 1.06774 | 41.87% | 0.4130 |
 | Qwen LoRA, swap, 256 tokens | 3 | 1.07782 | 1.07694 | 40.63% | 0.4052 |
 | Qwen LoRA, swap, 512 tokens | 3 | 1.05921 | 1.05546 | 43.86% | 0.4357 |
@@ -117,7 +116,7 @@ Temperature scaling adjusts the confidence of nonuniform probability distributio
 | Reversed order, mapped back | 0 / 8,289 / 3,207 | 38.53% | 76.90% | 0.3036 |
 | Average of both orders | 4,104 / 4,032 / 3,360 | 42.50% | 43.17% | 0.4248 |
 
-DeBERTa favored whichever answer was displayed first about 72% of the time. After remapping the reversed predictions, 73.17% of top predictions changed. Averaging recovered B-win predictions and improved accuracy by 3.17 percentage points. Raw log loss moved from 1.07765 to 1.07770. This is evidence of positional sensitivity, but it does not establish how much of the overall error comes from truncation, optimization, or model capacity. The order-symmetric redesign addresses this by construction. Its head scores A against B with the same function it uses for B against A, so on all 11,496 validation rows the largest change in any probability after swapping was below 3e-8, in all three trained models.
+DeBERTa favored whichever answer was displayed first about 72% of the time. After remapping the reversed predictions, 73.17% of top predictions changed. Averaging recovered B-win predictions and improved accuracy by 3.17 percentage points. Raw log loss moved from 1.07765 to 1.07770. This is evidence of positional sensitivity, but it does not establish how much of the overall error comes from truncation, optimization, or model capacity. The order-symmetric redesign addresses this by construction. Its head scores A against B with the same function it uses for B against A, so on all 11,496 validation rows the largest change in any probability after swapping was below 3e-8.
 
 For Qwen at 512 tokens, the combined swap procedure improved raw log loss by 0.00859 versus plain, measured across the three shared seeds. The prompt-group bootstrap interval was [0.00637, 0.01074]. Averaged over the three seeds, increasing the cap from 256 to 512 improved raw log loss by 0.01861, and increasing it from 512 to 1,024 improved it by 0.01715. Longer input helped in every seed. At those lengths, 78.2%, 53.2%, and 15.8% of validation examples were truncated. The length comparisons match training steps. Even with swap averaging, the Qwen models changed their predicted class on 47–60% of pairs when A and B were exchanged, so position sensitivity remains. Their total compute differs.
 
@@ -138,17 +137,17 @@ The duplicate audit found 39 repeated prompt-and-answer-pair groups, including s
 
 The longer-answer rule reached 43.42% accuracy, and logistic regression on answer length difference alone scored 1.07758 log loss. A chatbot-identity diagnostic obtained 1.05022 log loss. These indicate that the labels correlate with shortcut features. The baseline error analysis found code blocks and long formatted answers among the difficult slices. For the plain models at seed 42, tie recall was 32.1% for numerical boosting, 26.7% for numerical LR, and 34.4% for TF-IDF.
 
-**How the order-symmetric DeBERTa behaves.** Each trained model (seeds 42 and 43, and the text-only ablation) re-scored all 11,496 validation rows with one input change at a time. Nothing was retrained, so each difference is caused by that change.
+**How the latest DeBERTa behaves.** The latest model re-scored all 11,496 validation rows with one input change at a time, and the same tests were repeated on the repeat run and the text-only run. Nothing was retrained, so each difference is caused by that change.
 
-| Input change | Accuracy change (seed 42 / 43 / text only) | What it shows |
+| Input change | Accuracy change (latest / repeat run / text only) | What it shows |
 |---|---|---|
-| Remove the prompt | −0.8 / −1.0 / −0.7 points | The prompt is used, but only weakly |
-| Give each pair another row's prompt | −1.0 / −1.2 / −1.3 points | Same |
-| Pad the shorter answer with neutral filler | −2.7 / −3.0 / −3.2 points; padded answer's win probability 0.26 → 0.13 | Length alone is not rewarded |
-| Shuffle the words inside each answer | −10.7 / −15.3 / −14.6 points; "tie" predicted on 70–83% of rows | It reads word order and meaning |
+| Remove the prompt | −1.0 / −0.8 / −0.7 points | The prompt is used, but only weakly |
+| Give each pair another row's prompt | −1.2 / −1.0 / −1.3 points | Same |
+| Pad the shorter answer with neutral filler | −3.0 / −2.7 / −3.2 points; padded answer's win probability 0.27 → 0.14 | Length alone is not rewarded |
+| Shuffle the words inside each answer | −15.3 / −10.7 / −14.6 points; "tie" predicted on 70–83% of rows | It reads word order and meaning |
 | Replace answer B with a copy of A | "tie" predicted on 99.5–100% of rows | It recognises equal answers |
 
-On the ordinary data, when the model picks a winner it picks the longer answer 70% of the time, against 61% for human raters. It is weakest on answers containing code (44.0% accuracy), answers of similar length (45.7%) and long prompts (46.6%). When its top probability exceeds 0.7 it is correct 77% of the time. See the [behaviour keynote](deberta_behaviour_keynote.md).
+On the ordinary data, when the model picks a winner it picks the longer answer 70% of the time, against 61% for human raters. It is weakest on answers containing code (45.2% accuracy), answers of similar length (46.4%) and multi-turn conversations (47.3%). When its top probability exceeds 0.7 it is correct 76% of the time. See the [behaviour keynote](deberta_behaviour_keynote.md).
 
 ![Validation learning curves for numerical boosting and TF-IDF](../results/figures/learning_curves.png)
 
@@ -158,16 +157,16 @@ See [Avani’s evaluation report](avani_results.md) and the [error-analysis summ
 
 - **Data overlap and validation use.** Exact response-pair overlap remains in v1. The team inspected validation predictions and fitted calibration within validation folds. These results are development evidence. Independent test results remain pending.
 - **Different input and training budgets.** Numerical models use full-text features. MiniLM pools chunks. TF-IDF and the fine-tuned transformers use different truncation policies. Qwen used a training subset while DeBERTa used the full training partition. These differences help explain why the table evaluates complete configurations rather than the isolated effect of architecture.
-- **Limited repeatability across seeds.** The classical baseline and main LoRA configuration each used three seeds. The order-symmetric DeBERTa uses two seeds and its text-only ablation one; the first DeBERTa run used one; every LoRA configuration uses three. A DeBERTa length ablation and a full QLoRA evaluation remain open.
+- **Limited repeatability across seeds.** The classical baseline and main LoRA configuration each used three seeds. The latest DeBERTa has one repeat run and one text-only run; the first DeBERTa run used one; every LoRA configuration uses three. A DeBERTa length ablation and a full QLoRA evaluation remain open.
 
-On the shared validation set, the order-symmetric DeBERTa is the strongest single model, and its blend with the stacked feature ensemble is the strongest configuration overall. Among the classical baselines, swap-augmented numerical boosting is strongest. Tuning and calibration improved MiniLM. Longer context and the combined swap procedure helped Qwen LoRA in the measured settings. For DeBERTa, reading the prompt with each answer through a shared encoder removed position bias and raised accuracy from 39.34% to about 50%; its main remaining limitation is weak use of the prompt. The project’s local test and Kaggle leaderboard evaluation are the remaining steps for a final performance claim.
+On the shared validation set, the order-symmetric DeBERTa is the strongest single model, and its blend with the stacked feature ensemble is the strongest configuration overall. Among the classical baselines, swap-augmented numerical boosting is strongest. Tuning and calibration improved MiniLM. Longer context and the combined swap procedure helped Qwen LoRA in the measured settings. For DeBERTa, reading the prompt with each answer through a shared encoder removed position bias and raised accuracy from 39.34% to 50.32%; its main remaining limitation is weak use of the prompt. The project’s local test and Kaggle leaderboard evaluation are the remaining steps for a final performance claim.
 
 ## 8. Team contributions and reproduction
 
 | Member | Contributions |
 |---|---|
 | Varshain Gopichandar Sreedevi | Data preparation, exploratory audit, grouped split, Qwen LoRA training, swap and truncation studies |
-| Thanugundla Sumith Reddy | Frozen MiniLM experiments, training-only classifier tuning, DeBERTa full fine-tuning and answer-order audit, order-symmetric DeBERTa (two seeds, text-only ablation), cross-fitted blending, behaviour tests |
+| Thanugundla Sumith Reddy | Frozen MiniLM experiments, training-only classifier tuning, DeBERTa full fine-tuning and answer-order audit, latest order-symmetric DeBERTa with a repeat run and text-only check, cross-fitted blending, behaviour tests |
 | Avani Dipakbhai Gajjar | Numerical and TF-IDF baselines, calibration, shortcut and error analysis, data efficiency and submission tooling |
 
 Use the exact v1 assignments and the matching Kaggle training file to reproduce the experiments. See the [repository instructions](../README.md) for setup, dependencies, and hardware options. Store new outputs in fresh directories when reproducing existing neural results. Prediction files use the order A wins, B wins, tie, with aligned IDs and true labels.

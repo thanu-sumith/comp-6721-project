@@ -29,6 +29,11 @@ results/deberta_pairwise/tokenizer/
 results/deberta_pairwise/predictions/
 results/deberta_pairwise_logs/
 kaggle/bundle/
+results/deberta_checks/*/model.pt
+results/deberta_checks/*/checkpoints/
+results/deberta_checks/*/tokenizer/
+results/deberta_checks/*/predictions/
+results/deberta_checks/*/logs/
 results/deberta_pairwise_*/model.pt
 results/deberta_pairwise_*/tokenizer/
 results/deberta_pairwise_*/predictions/

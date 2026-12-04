@@ -6,6 +6,11 @@ Two runs, in parallel on Kaggle's free **GPU T4 x2**:
 
 The local test partition is never scored.
 
+The seed-43 run is the project's **latest DeBERTa model** and is stored in `results/deberta_pairwise/`.
+The text-only run is kept as a check in `results/deberta_checks/text_only_seed42/`.
+`behaviour/behaviour_tests_kaggle.ipynb` ran the behaviour tests on these models and on the
+Mac repeat run (`results/deberta_checks/repeat_run_seed42/`).
+
 1. `./kaggle/build_bundle.sh` creates `kaggle/bundle/comp6721-deberta-bundle.zip` (about 212 MB).
    It holds the code, the team's split files and the pinned DeBERTa-v3-xsmall snapshot, so
    the notebook needs no internet.
