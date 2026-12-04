@@ -1,0 +1,416 @@
+{
+  "dataset_sha256": "0692154aaf20fc6649090c3f49b6b5dd1e693a765ecb5f0856ae0da5946f5be2",
+  "split_files_sha256": {
+    "manifest.json": "8d85cde8ca34152f77efcde04f2fe5657f23b1d01f96f23db2dd697472ebeb4e",
+    "split_ids.csv": "18a431514a6c90aed4b8a60ae408ee47df9a93d317f6e14de937f9ba208d4548"
+  },
+  "seed": 42,
+  "train_rows": 34487,
+  "validation_rows": 11496,
+  "local_test_scored": false,
+  "classes": [
+    "A wins",
+    "B wins",
+    "tie"
+  ],
+  "training_specialist_folds": [
+    {
+      "fit": 22990,
+      "held_out": 11497
+    },
+    {
+      "fit": 22993,
+      "held_out": 11494
+    },
+    {
+      "fit": 22991,
+      "held_out": 11496
+    }
+  ],
+  "cache": {
+    "cache_file": "documents_08ca467d868cc1675536dc37b76136f8cc46374276736009492bcf8dab370317.sqlite3",
+    "unique_cache_hits": 131525,
+    "new_texts_encoded": 0,
+    "access": "read_only"
+  },
+  "models": {
+    "baseline_seed42": {
+      "raw": {
+        "log_loss": 1.015770307138864,
+        "accuracy": 0.48434237995824636,
+        "macro_f1": 0.4747970862465407,
+        "per_class_f1": [
+          0.5227699530516432,
+          0.5165343131444826,
+          0.38508699254349626
+        ],
+        "ece_top_label": 0.014904660769142508,
+        "ece_classwise_mean": 0.01231885260097978,
+        "ece_classwise": [
+          0.01154414354541091,
+          0.011655483283308968,
+          0.01375693097421946
+        ],
+        "mean_confidence": 0.47507114892832164,
+        "predicted_class_share": [
+          0.39204940848990955,
+          0.39196242171189977,
+          0.2159881697981907
+        ]
+      },
+      "calibrated": {
+        "log_loss": 1.0152517237967287,
+        "accuracy": 0.48434237995824636,
+        "macro_f1": 0.4747970862465407,
+        "per_class_f1": [
+          0.5227699530516432,
+          0.5165343131444826,
+          0.38508699254349626
+        ],
+        "ece_top_label": 0.007943812770747183,
+        "ece_classwise_mean": 0.011799196369649342,
+        "ece_classwise": [
+          0.011084564921853874,
+          0.009005279423149567,
+          0.015307744763944583
+        ],
+        "mean_confidence": 0.48751466048803593,
+        "predicted_class_share": [
+          0.39204940848990955,
+          0.39196242171189977,
+          0.2159881697981907
+        ]
+      },
+      "temperatures": [
+        0.9228601739125096,
+        0.9074940290091261
+      ],
+      "confusion_matrix": [
+        [
+          2227,
+          1111,
+          675
+        ],
+        [
+          1106,
+          2179,
+          646
+        ],
+        [
+          1174,
+          1216,
+          1162
+        ]
+      ],
+      "class_recall": [
+        0.5549464241216048,
+        0.5543118799287713,
+        0.32713963963963966
+      ],
+      "maximum_swap_probability_difference": 0.0,
+      "paired_vs_baseline": {
+        "accuracy_delta": {
+          "point": 0.0,
+          "prompt_bootstrap_95": [
+            0.0,
+            0.0
+          ]
+        },
+        "log_loss_gain": {
+          "point": 0.0,
+          "prompt_bootstrap_95": [
+            0.0,
+            0.0
+          ]
+        }
+      },
+      "predictions": "predictions/pairwise__baseline_seed42__seed42__validation.npz"
+    },
+    "enriched": {
+      "raw": {
+        "log_loss": 1.0095826413798465,
+        "accuracy": 0.49417188587334726,
+        "macro_f1": 0.4840990279709097,
+        "per_class_f1": [
+          0.5307321659419438,
+          0.5303619856149039,
+          0.3912029323558814
+        ],
+        "ece_top_label": 0.014148426650236686,
+        "ece_classwise_mean": 0.010879625026005773,
+        "ece_classwise": [
+          0.015509192765640696,
+          0.01116065449951749,
+          0.005969027812859132
+        ],
+        "mean_confidence": 0.4811170209934626,
+        "predicted_class_share": [
+          0.39109255393180237,
+          0.3957898399443285,
+          0.21311760612386918
+        ]
+      },
+      "calibrated": {
+        "log_loss": 1.009161322008377,
+        "accuracy": 0.49417188587334726,
+        "macro_f1": 0.4840990279709097,
+        "per_class_f1": [
+          0.5307321659419438,
+          0.5303619856149039,
+          0.3912029323558814
+        ],
+        "ece_top_label": 0.010877551687884523,
+        "ece_classwise_mean": 0.011871648779275953,
+        "ece_classwise": [
+          0.016496899927072005,
+          0.008502032034189047,
+          0.010616014376566809
+        ],
+        "mean_confidence": 0.4925142780735112,
+        "predicted_class_share": [
+          0.39109255393180237,
+          0.3957898399443285,
+          0.21311760612386918
+        ]
+      },
+      "temperatures": [
+        0.9349250536853777,
+        0.912840321758852
+      ],
+      "confusion_matrix": [
+        [
+          2258,
+          1100,
+          655
+        ],
+        [
+          1061,
+          2249,
+          621
+        ],
+        [
+          1177,
+          1201,
+          1174
+        ]
+      ],
+      "class_recall": [
+        0.5626713182157986,
+        0.5721190536759094,
+        0.330518018018018
+      ],
+      "maximum_swap_probability_difference": 0.0,
+      "paired_vs_baseline": {
+        "accuracy_delta": {
+          "point": 0.009829505915100905,
+          "prompt_bootstrap_95": [
+            0.004170242723222955,
+            0.015489204400646491
+          ]
+        },
+        "log_loss_gain": {
+          "point": 0.0061876657590175955,
+          "prompt_bootstrap_95": [
+            0.003935075357385667,
+            0.008488920705207487
+          ]
+        }
+      },
+      "predictions": "predictions/pairwise__enriched__seed42__validation.npz"
+    },
+    "stacked": {
+      "raw": {
+        "log_loss": 1.0008596697457581,
+        "accuracy": 0.4971294363256785,
+        "macro_f1": 0.48728099873398584,
+        "per_class_f1": [
+          0.5379261531202076,
+          0.5329689913270762,
+          0.39094785175467367
+        ],
+        "ece_top_label": 0.008660784657501792,
+        "ece_classwise_mean": 0.009223121031420943,
+        "ece_classwise": [
+          0.008943656379176476,
+          0.01070205617770836,
+          0.008023650537377995
+        ],
+        "mean_confidence": 0.4957255848996971,
+        "predicted_class_share": [
+          0.3883089770354906,
+          0.39022268615170497,
+          0.22146833681280445
+        ]
+      },
+      "calibrated": {
+        "log_loss": 1.0008418504213743,
+        "accuracy": 0.4971294363256785,
+        "macro_f1": 0.48728099873398584,
+        "per_class_f1": [
+          0.5379261531202076,
+          0.5329689913270762,
+          0.39094785175467367
+        ],
+        "ece_top_label": 0.008874650064446396,
+        "ece_classwise_mean": 0.009564798965025472,
+        "ece_classwise": [
+          0.007284361467834388,
+          0.011344544328286202,
+          0.010065491098955825
+        ],
+        "mean_confidence": 0.4994082452068185,
+        "predicted_class_share": [
+          0.3883089770354906,
+          0.39022268615170497,
+          0.22146833681280445
+        ]
+      },
+      "temperatures": [
+        0.965330456628568,
+        0.9867372476198882
+      ],
+      "confusion_matrix": [
+        [
+          2280,
+          1050,
+          683
+        ],
+        [
+          1017,
+          2243,
+          671
+        ],
+        [
+          1167,
+          1193,
+          1192
+        ]
+      ],
+      "class_recall": [
+        0.5681535011213555,
+        0.5705927244975834,
+        0.3355855855855856
+      ],
+      "maximum_swap_probability_difference": 0.0,
+      "paired_vs_baseline": {
+        "accuracy_delta": {
+          "point": 0.01278705636743215,
+          "prompt_bootstrap_95": [
+            0.0063579039927466816,
+            0.019931248655839034
+          ]
+        },
+        "log_loss_gain": {
+          "point": 0.01491063739310585,
+          "prompt_bootstrap_95": [
+            0.011104953149657667,
+            0.0182830205778633
+          ]
+        }
+      },
+      "predictions": "predictions/pairwise__stacked__seed42__validation.npz"
+    },
+    "stacked_lora_blend": {
+      "raw": {
+        "log_loss": 1.0144006052520798,
+        "accuracy": 0.4999130132219903,
+        "macro_f1": 0.49022799747948675,
+        "per_class_f1": [
+          0.5364417755798894,
+          0.5366836553277231,
+          0.3975585615308479
+        ],
+        "ece_top_label": 0.06019556895991138,
+        "ece_classwise_mean": 0.041381792102442534,
+        "ece_classwise": [
+          0.04752269949692836,
+          0.049892302345125074,
+          0.02673037446527417
+        ],
+        "mean_confidence": 0.43971744426207887,
+        "predicted_class_share": [
+          0.38970076548364646,
+          0.39196242171189977,
+          0.21833681280445372
+        ]
+      },
+      "calibrated": {
+        "log_loss": 1.0016399037998078,
+        "accuracy": 0.4999130132219903,
+        "macro_f1": 0.49022799747948675,
+        "per_class_f1": [
+          0.5364417755798894,
+          0.5366836553277231,
+          0.3975585615308479
+        ],
+        "ece_top_label": 0.005390344877996343,
+        "ece_classwise_mean": 0.012830179325650152,
+        "ece_classwise": [
+          0.00902016738665705,
+          0.011633333236629219,
+          0.01783703735366419
+        ],
+        "mean_confidence": 0.5015572630322573,
+        "predicted_class_share": [
+          0.38970076548364646,
+          0.39196242171189977,
+          0.21833681280445372
+        ]
+      },
+      "temperatures": [
+        0.6200689513877227,
+        0.626617925150381
+      ],
+      "confusion_matrix": [
+        [
+          2278,
+          1059,
+          676
+        ],
+        [
+          1038,
+          2264,
+          629
+        ],
+        [
+          1164,
+          1183,
+          1205
+        ]
+      ],
+      "class_recall": [
+        0.567655120857214,
+        0.5759348766217247,
+        0.3392454954954955
+      ],
+      "maximum_swap_probability_difference": null,
+      "paired_vs_baseline": {
+        "accuracy_delta": {
+          "point": 0.01557063326374391,
+          "prompt_bootstrap_95": [
+            0.008973988016883663,
+            0.02210989743921012
+          ]
+        },
+        "log_loss_gain": {
+          "point": 0.001369701886784311,
+          "prompt_bootstrap_95": [
+            -0.002280798424492443,
+            0.0047115734906233225
+          ]
+        }
+      },
+      "predictions": "predictions/pairwise__stacked_lora_blend__seed42__validation.npz",
+      "composition": {
+        "stacked_weight": 0.5,
+        "lora_weight": 0.5,
+        "lora_seeds": [
+          42,
+          43,
+          44
+        ],
+        "selection": "fixed equal weights, with equal weight for each LoRA seed"
+      }
+    }
+  }
+}

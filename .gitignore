@@ -21,3 +21,14 @@ results/deberta_v3_xsmall/predictions/
 results/deberta_pilot*/
 results/reproduce_deberta/
 results/reproduce_embedding_tuning/
+results/pairwise_comparison/**/models/
+results/pairwise_comparison/**/predictions/
+results/deberta_pairwise/checkpoints/
+results/deberta_pairwise/model.pt
+results/deberta_pairwise/tokenizer/
+results/deberta_pairwise/predictions/
+results/deberta_pairwise_logs/
+kaggle/bundle/
+results/deberta_pairwise_*/model.pt
+results/deberta_pairwise_*/tokenizer/
+results/deberta_pairwise_*/predictions/

@@ -1,0 +1,104 @@
+{
+  "run": "/kaggle/working/project/runs/deberta_pairwise_nofeat_seed42",
+  "features": false,
+  "rows": 11496,
+  "subset": "fixed random validation subset, numpy seed 0",
+  "local_test_scored": false,
+  "tests": {
+    "original": {
+      "accuracy": 0.49582463465553234,
+      "log_loss": 1.0066194006865343,
+      "predicted_share_A_B_tie": [
+        0.36656228253305495,
+        0.3716945024356298,
+        0.26174321503131526
+      ]
+    },
+    "no_prompt": {
+      "accuracy": 0.4890396659707724,
+      "log_loss": 1.0189431391738168,
+      "predicted_share_A_B_tie": [
+        0.4024008350730689,
+        0.39839944328462074,
+        0.19919972164231037
+      ],
+      "accuracy_change": -0.006784968684759918,
+      "accuracy_change_ci95": [
+        -0.012700069589422408,
+        -0.0015635873347251239
+      ],
+      "log_loss_change": 0.01232373848728252,
+      "top_label_changed": 0.13839596381350036
+    },
+    "wrong_prompt": {
+      "accuracy": 0.48312456506610996,
+      "log_loss": 1.0200205225610297,
+      "predicted_share_A_B_tie": [
+        0.37221642310368824,
+        0.3690848990953375,
+        0.2586986778009743
+      ],
+      "accuracy_change": -0.01270006958942238,
+      "accuracy_change_ci95": [
+        -0.018791318719554626,
+        -0.006437021572720946
+      ],
+      "log_loss_change": 0.01340112187449538,
+      "top_label_changed": 0.15553235908141963
+    },
+    "pad_shorter": {
+      "accuracy": 0.4633785664578984,
+      "log_loss": 1.1404954065037283,
+      "predicted_share_A_B_tie": [
+        0.4604210160055672,
+        0.45015657620041755,
+        0.08942240779401531
+      ],
+      "accuracy_change": -0.03244606819763396,
+      "accuracy_change_ci95": [
+        -0.042103775226165624,
+        -0.02252957550452331
+      ],
+      "log_loss_change": 0.13387600581719394,
+      "top_label_changed": 0.3936151704940849,
+      "mean_win_prob_of_padded_answer_before": 0.27017719938687335,
+      "mean_win_prob_of_padded_answer_after": 0.12419808572600877,
+      "padded_answer_became_predicted_winner": 8.698677800974252e-05
+    },
+    "shuffle_words": {
+      "accuracy": 0.3495998608211552,
+      "log_loss": 1.2441721451220287,
+      "predicted_share_A_B_tie": [
+        0.09281489213639527,
+        0.0877696590118302,
+        0.8194154488517745
+      ],
+      "accuracy_change": -0.14622477383437715,
+      "accuracy_change_ci95": [
+        -0.15840727209464162,
+        -0.13369432846207377
+      ],
+      "log_loss_change": 0.23755274443549435,
+      "top_label_changed": 0.6420494084899095
+    },
+    "identical": {
+      "accuracy": 0.3101078636047321,
+      "log_loss": 1.2232444687433943,
+      "predicted_share_A_B_tie": [
+        0.0053061934585942935,
+        0.0,
+        0.9946938065414057
+      ],
+      "accuracy_change": -0.18571677105080026,
+      "accuracy_change_ci95": [
+        -0.19806889352818371,
+        -0.17249478079331942
+      ],
+      "log_loss_change": 0.21662506805686,
+      "top_label_changed": 0.7339944328462074,
+      "mean_tie_probability": 0.5217597133041926,
+      "max_abs_PA_minus_PB": 0.0,
+      "predicted_tie_share": 0.9946938065414057
+    }
+  }
+}

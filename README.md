@@ -151,6 +151,32 @@ See [the experiment report](reports/deberta_training.md) for results, preflight
 checks, checkpoint recovery and output formats. The final local test set
 remains unscored.
 
+## Order-symmetric DeBERTa (Sumith)
+
+The redesigned DeBERTa reads `prompt + answer A` and `prompt + answer B` through one
+shared encoder (512 tokens per side) and compares them with a head that is exactly
+symmetric in A and B, so it cannot prefer an answer because of its position.
+
+| Run | Log loss | Calibrated | Accuracy |
+|---|---:|---:|---:|
+| First DeBERTa (for comparison) | 1.0777 | 1.0765 | 39.34% |
+| Order-symmetric, seed 42 (Mac) | 1.0049 | 0.9994 | 50.03% |
+| Order-symmetric, seed 43 (Kaggle) | 1.0010 | 0.9983 | 50.32% |
+| Order-symmetric, text only, seed 42 (Kaggle) | 1.0066 | 1.0023 | 49.58% |
+| + stacked feature ensemble, 0.5/0.5 (cross-fitted) | — | 0.9883 | 50.59% |
+
+```bash
+python -m unittest tests/test_pairwise_deberta.py -v
+python scripts/train_pairwise_deberta.py --device mps --results results/deberta_pairwise   # ~8 h on an M1 Pro
+python scripts/train_pairwise_deberta.py --device cuda --fp16 --batch-size 4 --accumulation 4 --seed 43 --results results/deberta_pairwise_seed43   # ~50 min on a T4
+python scripts/crossfit_blend.py
+python scripts/analyze_pairwise_deberta.py
+python scripts/behaviour_tests.py --run results/deberta_pairwise --tag seed42 --rows 11496
+```
+
+The Kaggle runs use `kaggle/` (see `kaggle/README.md`). Details:
+[report](reports/deberta_pairwise.md) and [behaviour keynote](reports/deberta_behaviour_keynote.md).
+
 ## LoRA / QLoRA fine-tuning (Varshain's tasks)
 
 Needs a CUDA GPU (Kaggle / Colab recommended) and the extra packages. Same data and split files as above.

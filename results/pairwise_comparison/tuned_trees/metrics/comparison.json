@@ -1,0 +1,241 @@
+{
+  "dataset_sha256": "0692154aaf20fc6649090c3f49b6b5dd1e693a765ecb5f0856ae0da5946f5be2",
+  "split_files_sha256": {
+    "manifest.json": "8d85cde8ca34152f77efcde04f2fe5657f23b1d01f96f23db2dd697472ebeb4e",
+    "split_ids.csv": "18a431514a6c90aed4b8a60ae408ee47df9a93d317f6e14de937f9ba208d4548"
+  },
+  "seed": 42,
+  "train_rows": 34487,
+  "validation_rows": 11496,
+  "local_test_scored": false,
+  "classes": [
+    "A wins",
+    "B wins",
+    "tie"
+  ],
+  "training_specialist_folds": [],
+  "enriched_tree_selection": [
+    {
+      "leaves": 15,
+      "iterations": 240,
+      "fold_log_loss": [
+        1.0196214506454397,
+        1.0247637856112084,
+        1.0205698319010315
+      ],
+      "mean_log_loss": 1.0216516893858933
+    },
+    {
+      "leaves": 31,
+      "iterations": 320,
+      "fold_log_loss": [
+        1.0223762004396455,
+        1.0270212182019733,
+        1.0222549023820604
+      ],
+      "mean_log_loss": 1.0238841070078932
+    },
+    {
+      "leaves": 63,
+      "iterations": 400,
+      "fold_log_loss": [
+        1.0306815293147673,
+        1.0361018612098043,
+        1.03038440018949
+      ],
+      "mean_log_loss": 1.032389263571354
+    }
+  ],
+  "cache": {
+    "cache_file": "documents_08ca467d868cc1675536dc37b76136f8cc46374276736009492bcf8dab370317.sqlite3",
+    "unique_cache_hits": 131525,
+    "new_texts_encoded": 0,
+    "access": "read_only"
+  },
+  "models": {
+    "baseline_seed42": {
+      "raw": {
+        "log_loss": 1.015770307138864,
+        "accuracy": 0.48434237995824636,
+        "macro_f1": 0.4747970862465407,
+        "per_class_f1": [
+          0.5227699530516432,
+          0.5165343131444826,
+          0.38508699254349626
+        ],
+        "ece_top_label": 0.014904660769142508,
+        "ece_classwise_mean": 0.01231885260097978,
+        "ece_classwise": [
+          0.01154414354541091,
+          0.011655483283308968,
+          0.01375693097421946
+        ],
+        "mean_confidence": 0.47507114892832164,
+        "predicted_class_share": [
+          0.39204940848990955,
+          0.39196242171189977,
+          0.2159881697981907
+        ]
+      },
+      "calibrated": {
+        "log_loss": 1.0152517237967287,
+        "accuracy": 0.48434237995824636,
+        "macro_f1": 0.4747970862465407,
+        "per_class_f1": [
+          0.5227699530516432,
+          0.5165343131444826,
+          0.38508699254349626
+        ],
+        "ece_top_label": 0.007943812770747183,
+        "ece_classwise_mean": 0.011799196369649342,
+        "ece_classwise": [
+          0.011084564921853874,
+          0.009005279423149567,
+          0.015307744763944583
+        ],
+        "mean_confidence": 0.48751466048803593,
+        "predicted_class_share": [
+          0.39204940848990955,
+          0.39196242171189977,
+          0.2159881697981907
+        ]
+      },
+      "temperatures": [
+        0.9228601739125096,
+        0.9074940290091261
+      ],
+      "confusion_matrix": [
+        [
+          2227,
+          1111,
+          675
+        ],
+        [
+          1106,
+          2179,
+          646
+        ],
+        [
+          1174,
+          1216,
+          1162
+        ]
+      ],
+      "class_recall": [
+        0.5549464241216048,
+        0.5543118799287713,
+        0.32713963963963966
+      ],
+      "maximum_swap_probability_difference": 0.0,
+      "paired_vs_baseline": {
+        "accuracy_delta": {
+          "point": 0.0,
+          "prompt_bootstrap_95": [
+            0.0,
+            0.0
+          ]
+        },
+        "log_loss_gain": {
+          "point": 0.0,
+          "prompt_bootstrap_95": [
+            0.0,
+            0.0
+          ]
+        }
+      },
+      "predictions": "predictions/pairwise__baseline_seed42__seed42__validation.npz"
+    },
+    "enriched": {
+      "raw": {
+        "log_loss": 1.0095826413798465,
+        "accuracy": 0.49417188587334726,
+        "macro_f1": 0.4840990279709097,
+        "per_class_f1": [
+          0.5307321659419438,
+          0.5303619856149039,
+          0.3912029323558814
+        ],
+        "ece_top_label": 0.014148426650236686,
+        "ece_classwise_mean": 0.010879625026005773,
+        "ece_classwise": [
+          0.015509192765640696,
+          0.01116065449951749,
+          0.005969027812859132
+        ],
+        "mean_confidence": 0.4811170209934626,
+        "predicted_class_share": [
+          0.39109255393180237,
+          0.3957898399443285,
+          0.21311760612386918
+        ]
+      },
+      "calibrated": {
+        "log_loss": 1.009161322008377,
+        "accuracy": 0.49417188587334726,
+        "macro_f1": 0.4840990279709097,
+        "per_class_f1": [
+          0.5307321659419438,
+          0.5303619856149039,
+          0.3912029323558814
+        ],
+        "ece_top_label": 0.010877551687884523,
+        "ece_classwise_mean": 0.011871648779275953,
+        "ece_classwise": [
+          0.016496899927072005,
+          0.008502032034189047,
+          0.010616014376566809
+        ],
+        "mean_confidence": 0.4925142780735112,
+        "predicted_class_share": [
+          0.39109255393180237,
+          0.3957898399443285,
+          0.21311760612386918
+        ]
+      },
+      "temperatures": [
+        0.9349250536853777,
+        0.912840321758852
+      ],
+      "confusion_matrix": [
+        [
+          2258,
+          1100,
+          655
+        ],
+        [
+          1061,
+          2249,
+          621
+        ],
+        [
+          1177,
+          1201,
+          1174
+        ]
+      ],
+      "class_recall": [
+        0.5626713182157986,
+        0.5721190536759094,
+        0.330518018018018
+      ],
+      "maximum_swap_probability_difference": 0.0,
+      "paired_vs_baseline": {
+        "accuracy_delta": {
+          "point": 0.009829505915100905,
+          "prompt_bootstrap_95": [
+            0.004170242723222955,
+            0.015489204400646491
+          ]
+        },
+        "log_loss_gain": {
+          "point": 0.0061876657590175955,
+          "prompt_bootstrap_95": [
+            0.003935075357385667,
+            0.008488920705207487
+          ]
+        }
+      },
+      "predictions": "predictions/pairwise__enriched__seed42__validation.npz"
+    }
+  }
+}

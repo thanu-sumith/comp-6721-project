@@ -1,0 +1,30 @@
+# Running the pairwise DeBERTa experiments on Kaggle GPUs
+
+Two runs, in parallel on Kaggle's free **GPU T4 x2**:
+- a text-only ablation (`--no-features`, seed 42)
+- a second seed of the full model (seed 43)
+
+The local test partition is never scored.
+
+1. `./kaggle/build_bundle.sh` creates `kaggle/bundle/comp6721-deberta-bundle.zip` (about 212 MB).
+   It holds the code, the team's split files and the pinned DeBERTa-v3-xsmall snapshot, so
+   the notebook needs no internet.
+2. On kaggle.com, go to **Datasets → New Dataset**, upload the zip, name it
+   `comp6721-deberta-bundle`, and keep it **Private**.
+3. Go to **Code → New Notebook → File → Import Notebook** and choose
+   `kaggle/pairwise_deberta_kaggle.ipynb`.
+4. In the notebook sidebar, use **Add Input** to add the dataset from step 2 and the
+   `llm-classification-finetuning` competition.
+5. Set **Settings → Accelerator** to **GPU T4 x2**.
+6. Click **Save Version → Save & Run All (Commit)**. The run continues in the background,
+   so the browser can be closed.
+7. When it finishes, download `results.zip` from the version's **Output** tab and unzip it
+   into the repository root.
+
+The first cell checks that the split files exist and that `train.csv` has the same
+fingerprint as the team's copy. The second cell runs an 8-update pilot so that any problem
+fails within minutes.
+
+To use the CLI instead: set up a Kaggle API token, replace `YOUR_KAGGLE_USERNAME` in
+`kernel-metadata.json`, then upload the dataset and run
+`kaggle kernels push -p kaggle`.
