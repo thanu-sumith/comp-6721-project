@@ -333,9 +333,13 @@ embedding rows are means over seeds.
    and is stated wherever the comparison is made. It does not explain a 0.09 log-loss gap, and a
    length-only feature still beats the untuned run. A separately tuned MiniLM run is listed in the §2 table; it
    narrows the gap but does not close it.
-2. **Response-pair overlap remains in the split.** The audit found 27 unordered response-pair groups
-   spanning partitions (196 rows). It was not removed, because changing the split would invalidate
-   every completed run. Its effect is bounded and reported, not assumed away.
+2. **Response-pair overlap is bounded and measured.** 39 prompt/response pairs repeat within the
+   dataset, 6 with conflicting labels. Because the split is prompt-grouped, no identical example  
+   crosses a partition (0 groups, 0 rows). The 27 groups reported earlier instead share *response
+   text* across partitions — boilerplate replies under different prompts — touching 196 rows
+   (94 train, 53 validation, 49 test). Those rows stay in the split, since changing it would
+   invalidate every completed run; the final test score is reported both with and without the 49
+   test-side rows. The effect is bounded and reported, not assumed away.
 3. **Validation is not pristine.** It is used for reporting, for cross-fitted calibration and for the
    cleaning comparison. Selection no longer touches it. The final claim must come from the single
    late Kaggle submission.

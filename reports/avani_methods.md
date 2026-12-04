@@ -184,9 +184,12 @@ above-median prompt length.
 
 ## 7. Threats to validity
 
-- **Response-pair overlap.** The audit found 27 unordered response-pair groups spanning partitions
-  (196 rows). Those overlaps remain in the split; their effect is bounded and reported rather than
-  removed, because changing the split invalidates every completed run.
+- **Response-pair overlap.** 39 prompt/response pairs repeat within the dataset (6 with conflicting
+  labels), but no identical example crosses a partition, because splitting groups by prompt
+  (0 groups, 0 rows). 27 groups instead share *response text* across partitions — boilerplate replies 
+  under different prompts — touching 196 rows (94 train, 53 validation, 49 test). They remain in the
+  split, since changing it would invalidate every completed run; the final test score is reported
+  with and without the 49 test-side rows.
 - **Validation reuse.** Validation is used for reporting, for cross-fitted calibration and for the
   E3 cleaning comparison. Selection no longer uses it, but it is not a pristine holdout, and the
   final claim must come from the single late Kaggle submission.
