@@ -10,7 +10,7 @@ Answers three points from the TA feedback: the differences in training condition
 | TF-IDF + LR | 34,487 (twice with swap) | Fit to convergence | First 5,000 characters of each answer, 50,000 word 1–2-gram features | Coefficients | CPU | Not recorded | C by grouped CV inside train | 3 |
 | Frozen MiniLM + LR | 34,487 | Classifier only; encoder frozen | All tokens of prompt and answers, in 254-token chunks, pooled to 2,307 features | Classifier only | CPU; tuning run took about 65 s | Encoding time not recorded | C by grouped CV inside train (0.001) | 1 |
 | DeBERTa-v3-xsmall, first run | 34,487 | 2 epochs, 2,156 updates (batch 32) | One sequence of 256 tokens, prompt at most 64; about one third of answer tokens kept | All 70.8M | Mac GPU, float32 | 1.4 h | Fixed in advance | 1 |
-| DeBERTa-v3-xsmall, pairwise | 34,487 | 2 epochs, 4,312 updates (batch 16 pairs) | Prompt + each answer separately, 512 tokens per side (prompt at most 96), plus 19 hand-built features | All 71.5M | Seed 42: Mac GPU, float32. Seed 43 and text-only: Kaggle T4, fp16 mixed precision | 8.3 h on the Mac, 55 min on the T4 | Fixed in advance; blend weights cross-fitted | 2 (+1 text-only) |
+| DeBERTa-v3-xsmall, pairwise (latest) | 34,487 | 2 epochs, 4,312 updates (batch 16 pairs) | Prompt + each answer separately, 512 tokens per side (prompt at most 96), plus 19 hand-built features | All 71.5M | Latest run (seed 43) and a text-only run: Kaggle T4, fp16 mixed precision. Repeat run (seed 42): Mac GPU, float32 | 55 min on the T4, 8.3 h on the Mac | Fixed in advance; blend weights fixed at 0.5/0.5 | 1 (+1 repeat, +1 text-only) |
 | Qwen2.5-0.5B LoRA | **8,000** (23% of train, seeded subset) | **1 epoch, 250 updates** (batch 32) | One sequence of 256, 512 or 1,024 tokens, prompt at most 256 | 8.8M of 502.9M (1.75%) | 4 GB laptop GPU (RTX 3050), bf16 autocast, gradient checkpointing | Typically 16, 26 and 41 min for 256, 512 and 1,024 tokens (two runs were slower because the laptop slept or ran short of memory) | Fixed in advance | 3 per setting |
 
 **What differs and why it matters.**
@@ -19,7 +19,7 @@ Answers three points from the TA feedback: the differences in training condition
 * **What is trained.** DeBERTa updates every weight (about 71M). LoRA trains 1.75% of a 503M-parameter model. The classical models fit a few hundred to tens of thousands of coefficients on fixed features, and the MiniLM encoder never changes.
 * **How much text the model reads.** The numeric features use the full text; TF-IDF the first 5,000 characters; MiniLM all tokens in chunks; the first DeBERTa 256 tokens in total; the pairwise DeBERTa 512 per answer; LoRA 256 to 1,024. At 512 tokens, 53% of validation examples are cut for LoRA. Part of the Qwen gain from 256 to 1,024 tokens is therefore less truncation.
 * **Order handling.** Swap augmentation and both-order averaging are used for the classical swap variants and for LoRA. The first DeBERTa had none (and favoured the first answer 72% of the time). The pairwise DeBERTa is order-symmetric by construction.
-* **Precision and hardware.** DeBERTa was trained in float32 on a Mac after a pilot showed instability in half precision, then in fp16 on Kaggle. The seed-43 run on the T4 differs from seed 42 by −0.0039 log loss (95% interval −0.0072 to −0.0001), and that difference mixes seed, precision and batch layout (2 × 8 against 4 × 4), so it cannot be attributed to any one of them. LoRA used bf16 on a laptop GPU.
+* **Precision and hardware.** DeBERTa was trained in float32 on a Mac after a pilot showed instability in half precision, then in fp16 on Kaggle. The latest run (seed 43, T4) differs from the float32 repeat run (seed 42, Mac) by −0.0039 log loss (95% interval −0.0072 to −0.0001), and that difference mixes seed, precision and batch layout (4 × 4 against 2 × 8), so it cannot be attributed to any one of them. LoRA used bf16 on a laptop GPU.
 * **Selection.** Regularisation for the logistic-regression models was chosen by prompt-grouped cross-validation inside train. The neural models used settings fixed before any validation score was seen. Blend weights and temperatures were cross-fitted by prompt group inside validation.
 
 Taken together, the results table compares complete configurations under unequal budgets, not architectures under equal conditions. The comparison that is closest to controlled is within one family (for example swap against plain LoRA, or 256 against 512 against 1,024 tokens, with the same steps and data).
@@ -37,7 +37,7 @@ A tie is 30.9% of the labels (A wins 34.9%, B wins 34.2%), yet every model finds
 | Mean tie probability the LoRA models give to true ties against other rows | 0.327 to 0.339 against 0.296 to 0.309 |
 | Share of rows the LoRA models predict as tie (true share 30.9%) | 20.6% to 27.6% |
 | Tie recall / precision / F1 of the LoRA models | 0.31 to 0.38 / 0.42 to 0.46 / 0.37 to 0.40 |
-| Tie F1 of other models (team reports) | numeric boosting 0.385, stacked ensemble 0.391, DeBERTa pairwise 0.397 to 0.424 |
+| Tie F1 of other models (team reports) | numeric boosting 0.385, stacked ensemble 0.391, pairwise DeBERTa runs 0.397 to 0.424 |
 
 1. **The tie probability barely separates ties from other rows.** The models give true ties a tie probability of about 0.33, against about 0.31 for everything else, and the class prior is 0.309. The tie probability stays close to the prior, so it rarely becomes the largest of the three, which is why ties are under-predicted (21% to 28% of rows against 31%).
 2. **The observable signal for a tie is weak.** Ties are more common when the two answers have similar length, but only from 36% to 26% across the whole range, and the length gap alone has an AUC of 0.56. A tie therefore cannot be read off length or style.
@@ -49,7 +49,7 @@ We did not test remedies such as a tie-specific threshold or a loss that weights
 
 ## 3. Duplicate response pairs across partitions
 
-The audit found 27 unordered response-pair groups, 196 rows in all, that appear in more than one partition. We did not change the split, because that would invalidate every finished run and every comparison. Instead we measured the effect on validation scores.
+Avani's pair-overlap audit (`results/metrics/pair_overlap_audit.json`) separates two definitions. Under the strict one (same prompt and same response pair) no group crosses a partition. Under the loose one (the response pair alone, ignoring the prompt) 27 groups, 196 rows, appear in more than one partition: 94 rows in train, 53 in validation and 49 in test. Most of the loose overlap is generic replies such as greetings and blanks that follow different prompts, which is why it is much less worrying than a true prompt-level leak. We did not change the split, because that would invalidate every finished run and every comparison. Instead we measured the effect on validation scores.
 
 | Check | Result |
 |---|---|
