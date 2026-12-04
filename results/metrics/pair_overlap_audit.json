@@ -1,0 +1,26 @@
+{
+  "n_rows": 57477,
+  "strict": {
+    "repeated_groups": 39,
+    "repeated_rows": 123,
+    "conflicting_groups": 6,
+    "conflict_rate": 0.1538,
+    "crossing_groups": 0,
+    "crossing_rows": 0
+  },
+  "loose_response_text_only": {
+    "crossing_groups": 27,
+    "crossing_rows": 196,
+    "crossing_rows_by_split": {
+      "train": 94,
+      "validation": 53,
+      "test": 49
+    }
+  },
+  "split_sizes": {
+    "train": 34487,
+    "validation": 11496,
+    "test": 11494
+  },
+  "dataset_sha256": "0692154aaf20fc6649090c3f49b6b5dd1e693a765ecb5f0856ae0da5946f5be2"
+}
