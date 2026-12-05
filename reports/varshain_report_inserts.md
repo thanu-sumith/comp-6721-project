@@ -8,6 +8,7 @@ All numbers are validation (11,496 rows), from `reports/lora_results.md` and `re
 |---|---:|---:|---:|---:|
 | Qwen2.5-0.5B LoRA, swap-aug, 512 tokens | 1.0592 ± 0.0088 | 43.86% | 0.4357 | 0.0330 |
 | Qwen2.5-0.5B LoRA, swap-aug, 1024 tokens | 1.0421 ± 0.0049 | 46.70% | 0.4572 | 0.0425 |
+| Qwen2.5-1.5B QLoRA, 512 tokens, 3,462 rows, 1 seed (Avani's Kaggle run) | 1.0658 | 43.10% | not available | not available |
 
 Truncation-length ablation (swap-aug, 3 seeds each): 256 tokens 1.0778 ± 0.0029; 512 tokens 1.0592 ± 0.0088; 1024 tokens 1.0421 ± 0.0049. No-swap ablation at 512 tokens: 1.0678 ± 0.0104.
 
@@ -21,16 +22,16 @@ The LoRA models learn a small amount of signal. The best configuration (1024 tok
 
 ## 4. Updates to the "Incomplete" bullet and the plan table
 
-* Remove from "Incomplete": "truncation-length ablation" and "multi-seed runs for the neural models" (done for the 0.5B LoRA model with 3 seeds). Keep: QLoRA and a 1–2B model at scale, the local-test score, the Kaggle submission, final calibration and error analysis on the final model, the final report and presentation.
+* Remove from "Incomplete": "truncation-length ablation" and "multi-seed runs for the neural models" (done for the 0.5B LoRA model with 3 seeds). Keep: a QLoRA / 1–2B run on more than 10% of the data, the local-test score, the Kaggle submission, final calibration and error analysis on the final model, the final report and presentation.
 * Plan table, row "Swap-averaged inference and truncation-length ablation" (Varshain): **Done** (0.5B, 3 seeds, lengths 256 / 512 / 1024).
-* Plan table, row "Finish LoRA training; save validation predictions" (Varshain): **Done for 0.5B**; predictions are in `results/predictions/lora-qwen2.5-0.5b__*__validation.npz` in the standard format, so calibration and error-analysis scripts can pick them up. The 1.5B QLoRA run is not mine and is not included here.
+* Plan table, row "Finish LoRA training; save validation predictions" (Varshain): **Done for 0.5B**; predictions are in `results/predictions/lora-qwen2.5-0.5b__*__validation.npz` in the standard format, so calibration and error-analysis scripts can pick them up. Avani's 1.5B QLoRA run (1.0658, 43.1%) is a separate result and is listed as its own row above.
 * Answer for the TA question "Is a single-seed LoRA run acceptable?": the LoRA results use three seeds per configuration.
 
 ## 5. Notes to confirm with the team
 
-1. The shared report says a Qwen2.5-1.5B LoRA run was in progress (batch 1,440 of 3,462, about 6 minutes per 100 batches). That run is not in this repository and is not part of my results. If it finishes, its row should be added next to mine, not replace it, and its scale (train fraction, max length, one seed) should be stated.
+1. Avani's Qwen2.5-1.5B QLoRA run finished (validation log loss 1.0658, accuracy 43.10%, about 5 h 54 min on Kaggle T4 GPUs; her `kaggle/lora/README.md`). It is her result, not mine, and it is one seed on 10% of the training rows. Her prediction and metrics files are not in the repository, so macro F1, ECE and calibration for it are not available; ask her to add them.
 2. `CONTRIBUTIONS.md` lists my LoRA work as "Planned ... status: see final report". Suggested replacement for that clause: "LoRA fine-tuning pipeline (`src/llm_data.py`, `src/lora.py`, `scripts/run_lora.py`), swap augmentation and symmetric truncation, a 0.5B LoRA experiment grid with 3 seeds (swap-augmentation and truncation-length ablations), tests, and the seed-averaged summary with paired bootstrap intervals (`scripts/summarize_lora.py`, `reports/lora_section.md`)."
-3. `FINISH_CHECKLIST.md` lists `finetune_lora.py --qlora` GPU runs. Those need a GPU and have not been run by me.
+3. `FINISH_CHECKLIST.md` lists `finetune_lora.py --qlora` GPU runs. Avani ran the 10% pilot; the 25% main run and the truncation ablation for the large model have not been run.
 
 ## 6. Presentation slides for my part (about 2 minutes)
 
@@ -48,6 +49,6 @@ The LoRA models learn a small amount of signal. The best configuration (1024 tok
 **Slide C. Honest takeaway**
 * LoRA at this scale learns some signal and beats TF-IDF, MiniLM and the first DeBERTa run, but not the numeric-feature baselines or the reworked pairwise DeBERTa, and it gets zero weight in the final blend.
 * Position sensitivity remains (flip rate 0.47–0.60).
-* Next: QLoRA and a 1–2B model on a larger GPU.
+* Avani's 1.5B QLoRA run (10% of the data, one seed): 1.0658, 43.1%, about the same as my 0.5B model. Next: QLoRA / 1–2B on more data and more seeds.
 
 Speaker note: say clearly that the gap to the baselines may reflect the reduced scale, which we did not test.
