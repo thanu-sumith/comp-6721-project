@@ -42,3 +42,5 @@ competition data). Download `test_predictions/deberta__siamese_len512__seed43__t
 `results/deberta_pairwise/predictions/`. It computes no score: the final blend is scored once, locally, with
 `scripts/run_local_test.py --name final_blend`. (A first version also tried to score on Kaggle; that step
 failed before writing any result, so the test was scored only once, locally.)
+
+LoRA fine-tune notebook: [kaggle/lora/](lora/README.md) · Kaggle: https://www.kaggle.com/code/avanigajjar/notebook56da1ff21f
